@@ -1,6 +1,6 @@
 # Meeting → MoM → KB automation — spec + plan (v3, 2026-12-14 — after the owner's grill session)
 
-Status: draft for the owner's decisions. Nothing here is built. Everything after Phase 0 is gated on the transcription PoC (PoC plan in `~/Documents/MeetingTranscriber PoC/plan/`, v4), which has not run yet.
+Status (2026-12-16): the transcription PoC ran and closed as V1 with written limits (`DECISIONS.md` 2026-12-15). Phase 1 (recording → MoM, auto hand-off) is built — steps 0–2 done, step 3 gate on real meetings in progress (`phase1-handoff-plan.md`, `phase1-gate-log.md`). The later phases below (MoM → KB raw → scheduled ingest → Claude Duet) are not built.
 
 ## 1. Goal
 A meeting ends and, with no clicks: the audio is saved, transcribed on the Mac, summarised as MoM in Thai, dropped into the Knowledge Base raw folder, and picked up by a scheduled ingest. Claude Duet adds the proactive layer on top.
