@@ -40,3 +40,5 @@ Plan: `~/Documents/MeetingTranscriber PoC/plan/transcription-poc-plan.md` (outsi
 
 ## Phase 1 gate check
 After each gate meeting: `python3 plan/poc-transcription/gate-check.py` (reads the app queue and `~/Documents/Meeting Notes`, prints G1…Gn with no titles). Log results in `plan/phase1-gate-log.md`.
+
+NotebookLM listen check of a MoM: `bash plan/poc-transcription/make-nlm-check.sh "<MoM.md>"...` writes `<stem>.nlm-check.txt` beside each MoM (Sonnet turns every (?) spot and every number, date and owner into numbered questions; ≤20). The owner uploads the audio to NotebookLM and pastes the prompt. Tested on the iPhone Duo MoM (original, before corrections): its 20 questions cover all 18 topics of the hand-written prompt.
