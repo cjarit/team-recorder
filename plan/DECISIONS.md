@@ -213,6 +213,9 @@ Both events exactly align with `start` and `stop` which run AVAudioEngine setup/
 
 ---
 
+## 2026-12-15 — Pass bar is judged on the MoM, as shares
+Owner chose option ก: facts ≥ 90 %, terms ≥ 80 %, 0 wrong names, numbers or dates, all measured on the MoM. A fact the MoM gives with a "(?)" because the transcript was unclear counts half. Transcript scores are still reported, to show at which stage a point was lost. Reason: the owner uses the MoM, not the raw transcript; half credit rewards an honest "(?)" without making it free. The answer keys were reduced the same day to what was said aloud (a NotebookLM listen check found several key facts were not spoken); details in the PoC plan outside the repo.
+
 ## 2026-12-15 — Two layers: tune the transcriber fully, and Claude corrects knowing its limits
 Owner, after T1, then clarified: tune Whisper and the transcriber app as far as it goes; Claude, which writes the MoM, must know the transcriber's limits and typical errors and still give the best summary. T1: of 8 missed terms, 3 were heard but spelled wrongly (a reader can fix them), 5 were not recognisable. Consequences: every app knob gets a run (T2–T8, one variable each); rules and prompts built from one meeting are scored on the other; an error profile from the runs goes into the notes template. Details: the PoC plan (`~/Documents/MeetingTranscriber PoC/plan/transcription-poc-plan.md`) → Owner direction (2026-12-15).
 
