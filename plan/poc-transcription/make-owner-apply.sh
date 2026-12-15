@@ -32,7 +32,7 @@ EOF
   rc=$?
   rm -f "$tmp"
   python3 - "$raw" "$mom" "$B" "$rc" <<'PY'
-import sys, shutil, os
+import sys, shutil, os, re
 raw, mom, B, rc = sys.argv[1:]
 t = open(raw).read()
 ok = rc == "0" and "=====MOM=====" in t and "=====CHANGES=====" in t
@@ -40,6 +40,7 @@ if ok:
     new = t.split("=====MOM=====", 1)[1].split("=====CHANGES=====", 1)[0].strip() + "\n"
     old = open(mom).read()
     ok = new.startswith(old.splitlines()[0]) and len(new) > 0.7 * len(old)
+    ok = ok and not re.search(r"REMOVED|^#+ *Q-|=====", new, re.M)
 if not ok:
     print("FAIL:", os.path.basename(mom), "(MoM left unchanged)"); sys.exit(0)
 shutil.copy2(mom, os.path.join(B, os.path.basename(mom)))
