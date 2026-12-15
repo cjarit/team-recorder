@@ -22,3 +22,12 @@ Per meeting, checked from files and `handoff.json`, not from notifications:
 | G4 | | | | | | | | |
 | G5 | | | | | | | | |
 | Closed app | | | | | | | | |
+
+## Rehearsal (2026-12-15, not a gate run)
+
+One old recording (10 min, today 13:17) seeded as `pending` into the installed queue, MeetingTranscriber quit first. Not counted: the item was seeded by hand, so the recording → mixdown → enqueue path is still unexercised before G1.
+- 23:53:17 app reopened; 23:53:30 "MeetingTranscriber is closed" and the app opened it itself (no click).
+- 23:55:20 submitted (next tick); 23:57:21 transcript back; 23:58:31 done, 0 attempts. Submit → MoM 3 min 11 s.
+- `gate-check.py`: all checks ok (title/date/time match, `.md`/`.checks.txt`/`.txt`, 0 temp files). Its end → MoM value (630 min) is meaningless here: old recording.
+- Not checked: whether the "Meeting notes saved" notification appeared on screen.
+- Queue cleared afterwards (`handoff.json` = `[]`) so G1 is the first real meeting.
