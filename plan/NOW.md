@@ -11,7 +11,7 @@
   - V2 backlog: transcriber runs T5–T7 and T8b (Thai large model, needs conversion); a larger answer key from 2–3 more meetings.
 - Queue regression test: `bash plan/poc-transcription/handoff-stub-test.sh` after `make menu-bar` (~12 min, not while recording; restores the installed app). Re-run after any change to the queue.
 - iPhone Duo MoM check done 2026-12-16 (result in `phase1-handoff-plan.md` → Step 0 result); 3 spots wait for the owner to listen (10 column, one name, a unit).
-- Open finding, separate from the PoC: 9 recordings have no readable audio stream (not investigated).
+- 9 recordings with no readable audio stream (checked 2026-12-16): all 9 report `moov atom not found` (writer never finalized), all dated 28 May–28 Sep 2026, i.e. before v1.2.4 (29 Sep) made files playable under a kill; none since. 4 carry `INCOMPLETE_`, 5 have normal names (in project folders). Recovery would need `untrunc --mk-frag` (not installed; lossy, see CLAUDE.md Known Issues) — owner decides whether those meetings are worth it.
 
 ## Previous focus (2026-10-08) — v2.0 on `main`, v1.2.x maintenance on `release/1.x`
 
