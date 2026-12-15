@@ -32,6 +32,8 @@ Output exactly three parts, nothing else:
 MoM:
 EOF
     cat "$mom"
+    printf '\n\nOwner-confirmed spellings and team terms (these override NotebookLM; a NotebookLM spelling that contradicts them is not applied and not listed as open):\n'
+    sed -n '/^## Team terms/,/^Do NOT include/p' "$HOME/Library/Application Support/Team Recorder/mom-template.md" | grep -v '^Do NOT include'
     printf '\n\nNotebookLM answers:\n'
     cat "$ans"
   } > "$tmp"
