@@ -10,6 +10,14 @@
   - Settled 2026-12-15: pass bar on the MoM as shares; guessed values count as wrong; keys reduced to what was said (NotebookLM listen check); V1 with written limits (`DECISIONS.md`).
   - V2 backlog: transcriber runs T5–T7 and T8b (Thai large model, needs conversion); a larger answer key from 2–3 more meetings.
 - Queue regression test: `bash plan/poc-transcription/handoff-stub-test.sh` after `make menu-bar` (~12 min, not while recording; restores the installed app). Re-run after any change to the queue.
+- Overnight 2026-12-16 (details in the gate log): backlog of 15 recordings done 15/15, 0 failures; queue cleared before G1 (read back `[]`, `waiting`). NotebookLM listen check: scripts `make-nlm-check.sh` / `make-nlm-apply.sh` / `make-owner-apply.sh` (README); 7 MoMs corrected, prompts ready for the other 10 (8 with a part-2 file where the cap was hit). KB triage of all 17 MoMs is a draft only, no KB writes: 11 yes / 6 no, 10 KB-vs-meeting conflicts (iPhone Duo guideline mostly). All meeting-content files are in the work folder `plan/`.
+- Waiting on the owner (morning 2026-12-16):
+  - Round-2 listen-check review page (16 items) — `nlm-open-2026-12-16b-check.html` in the work folder.
+  - KB triage review page (5 decisions, 17 meetings, 10 conflicts) — `kb-triage-2026-12-16-check.html` in the work folder.
+  - NotebookLM prompts for 10 MoMs (`<stem>.nlm-check*.txt` beside each MoM); or authenticate the notebooklm MCP (`setup_auth`) so the asking can run without copy-paste.
+  - MeetingTranscriber's "Permission Problem" notification on every launch: grant, silence, or accept.
+  - Push: 14 commits unpushed (`git log origin/main..`); some plan/lesson lines name team terms and one product — public repo, owner to say keep, reword before push, or leave.
+  - Stop `caffeinate` in the terminal tab (backlog done).
 - iPhone Duo MoM check done 2026-12-16 (result in `phase1-handoff-plan.md` → Step 0 result); 3 spots wait for the owner to listen (10 column, one name, a unit).
 - 9 recordings with no readable audio stream (checked 2026-12-16): all 9 report `moov atom not found` (writer never finalized), all dated 28 May–28 Sep 2026, i.e. before v1.2.4 (29 Sep) made files playable under a kill; none since. 4 carry `INCOMPLETE_`, 5 have normal names (in project folders). Recovery would need `untrunc --mk-frag` (not installed; lossy, see CLAUDE.md Known Issues) — owner decides whether those meetings are worth it.
 
