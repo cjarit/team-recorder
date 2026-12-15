@@ -16,7 +16,7 @@
   - KB triage review page (5 decisions, 17 meetings, 10 conflicts) — `kb-triage-2026-12-16-check.html` in the work folder.
   - NotebookLM prompts for 10 MoMs (`<stem>.nlm-check*.txt` beside each MoM); or authenticate the notebooklm MCP (`setup_auth`) so the asking can run without copy-paste.
   - MeetingTranscriber's "Permission Problem" notification on every launch: grant, silence, or accept.
-  - Push: 15 commits unpushed (`git log origin/main..`); some plan/lesson lines name team terms and one product — public repo, owner to say keep, reword before push, or leave.
+  - Push: 16 commits unpushed (`git log origin/main..`); some plan/lesson lines name team terms and one product — public repo, owner to say keep, reword before push, or leave.
   - Value-check marker fix (`check-values.sh` accepts `## =====MOM=====`): needs rebuild + reinstall, owner's go; before G1 if possible.
   - Stop `caffeinate` in the terminal tab (backlog done).
 - iPhone Duo MoM check done 2026-12-16 (result in `phase1-handoff-plan.md` → Step 0 result); 3 spots wait for the owner to listen (10 column, one name, a unit).
