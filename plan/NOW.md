@@ -9,7 +9,6 @@
 - Open (2026-12-15 retro, `plan/LESSONS.md` → Transcription PoC):
   - Settled 2026-12-15: pass bar on the MoM as shares; guessed values count as wrong; keys reduced to what was said (NotebookLM listen check); V1 with written limits (`DECISIONS.md`).
   - V2 backlog: transcriber runs T5–T7 and T8b (Thai large model, needs conversion); a larger answer key from 2–3 more meetings.
-  - Nothing committed yet.
 - Open finding, separate from the PoC: 9 recordings have no readable audio stream (not investigated).
 
 ## Previous focus (2026-10-08) — v2.0 on `main`, v1.2.x maintenance on `release/1.x`
