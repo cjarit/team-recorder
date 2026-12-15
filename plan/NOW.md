@@ -1,6 +1,6 @@
 # Now — Team Recorder
 
-## Current focus (2026-12-15) — automation Phase 1 (auto hand-off), plan `plan/phase1-handoff-plan.md`: step 0 and value check done, step 1 (menu-bar queue, off by default) passed the stub test (5eb8166, not installed); next step 2 (toggle UI + popover status), then step 3 gate run on 5 real meetings
+## Current focus (2026-12-15) — automation Phase 1 (auto hand-off), plan `plan/phase1-handoff-plan.md`: steps 0–2 done (queue 5eb8166, switch + popover 4fe04ff, installed in /Applications with Make meeting notes on); step 3 gate live — 5 real meetings + the closed-MeetingTranscriber case, logged in `plan/phase1-gate-log.md`, checked with `python3 plan/poc-transcription/gate-check.py`
 
 - Direction: Team Recorder keeps recording; transcription and Thai meeting notes move from NotebookLM to MeetingTranscriber (their app as the engine, not a fork). Decisions: `plan/DECISIONS.md` → 2026-12-14.
 - PoC plan: `~/Documents/MeetingTranscriber PoC/plan/transcription-poc-plan.md` (outside the repo: meeting content) (v5). Runbook: `plan/poc-transcription/README.md`. Status 2026-12-15: T1–T4 and the notes stage are done, and every MoM fails the pass bar. The facts missed by all MoMs are not in the transcripts, so the transcriber is the limit. T8a (Thai small model) is running. Results: plan → T1/T2–T3/T4/Notes stage result.
