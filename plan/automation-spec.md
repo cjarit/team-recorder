@@ -73,6 +73,11 @@ From Anthropic's Help Center (two articles read) and launch coverage. Help Cente
 - Template adds one machine-readable line at the top: `classification: internal | restricted` + reason. Restricted when the meeting discusses a named person's hiring, performance, pay, health, staffing or leave (the KB's own definition); unsure → restricted.
 - Output folder: a staging folder outside both the recordings folder and the vault.
 
+**[3a] Listen check (owner rule 2026-12-16)**
+- Owner: "พวกชื่อผิด คำผิด ฉันพอตรวจให้ได้ แต่ถูกพูดใน meeting จริงไหม ฉันตรวจให้ไม่ได้ ถ้าอยากให้ตรวจ ใส่ notebookLM ให้ช่วยก่อน แล้วถ้าไม่ได้ให้ฉันตรวจต่อ".
+- So: whether something was said → NotebookLM (has the audio) via `make-nlm-check.sh` questions; answers applied by `make-nlm-apply.sh`. Only what NotebookLM cannot settle goes to the owner, plus names and spellings, which the owner checks by reading.
+- Today manual: the owner uploads each audio file and pastes prompt and answers. A cost per meeting; candidate for later automation.
+
 **[3b] KB triage (owner direction 2026-12-16; sketch, non-binding until tested)**
 - Owner: "ถ้าจะ automate ต้องวิเคราะห์ก่อน แล้วตัดสินใจว่าควรเอาเข้า KB ไหม". So not every MoM goes to [4].
 - Per MoM, Claude reads the MoM, the KB `Main/index.md` and the matching hub, and writes one decision: `kb: yes | no`, reason, target hub/notes, classification.
