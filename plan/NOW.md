@@ -1,6 +1,6 @@
 # Now — Team Recorder
 
-## Current focus (2026-12-15) — transcription PoC closed as V1; next: automation Phase 1 (auto hand-off) — plan `plan/phase1-handoff-plan.md`, waiting on 2 owner decisions
+## Current focus (2026-12-15) — automation Phase 1 (auto hand-off), plan `plan/phase1-handoff-plan.md`: step 0 and value check done, step 1 (menu-bar queue, off by default) passed the stub test (5eb8166, not installed); next step 2 (toggle UI + popover status), then step 3 gate run on 5 real meetings
 
 - Direction: Team Recorder keeps recording; transcription and Thai meeting notes move from NotebookLM to MeetingTranscriber (their app as the engine, not a fork). Decisions: `plan/DECISIONS.md` → 2026-12-14.
 - PoC plan: `~/Documents/MeetingTranscriber PoC/plan/transcription-poc-plan.md` (outside the repo: meeting content) (v5). Runbook: `plan/poc-transcription/README.md`. Status 2026-12-15: T1–T4 and the notes stage are done, and every MoM fails the pass bar. The facts missed by all MoMs are not in the transcripts, so the transcriber is the limit. T8a (Thai small model) is running. Results: plan → T1/T2–T3/T4/Notes stage result.
@@ -9,6 +9,8 @@
 - Open (2026-12-15 retro, `plan/LESSONS.md` → Transcription PoC):
   - Settled 2026-12-15: pass bar on the MoM as shares; guessed values count as wrong; keys reduced to what was said (NotebookLM listen check); V1 with written limits (`DECISIONS.md`).
   - V2 backlog: transcriber runs T5–T7 and T8b (Thai large model, needs conversion); a larger answer key from 2–3 more meetings.
+- Proposed, waiting on the owner: keep the queue stub test as a project script (`plan/poc-transcription/`), so step 2 and later changes re-run it (LESSONS Transcription PoC 10).
+- Waiting on the owner: NotebookLM answers for the iPhone Duo MoM check (prompt in the work folder).
 - Open finding, separate from the PoC: 9 recordings have no readable audio stream (not investigated).
 
 ## Previous focus (2026-10-08) — v2.0 on `main`, v1.2.x maintenance on `release/1.x`
