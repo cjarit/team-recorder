@@ -16,6 +16,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         HandoffQueue.shared.notify = { [weak self] body, path in
             self?.statusBarController?.sendNotification(body: body, filePath: path)
         }
+        HandoffQueue.shared.onChange = { [weak self] in self?.statusBarController?.updatePopover() }
         HandoffQueue.shared.start()
 
         if !UserDefaults.standard.bool(forKey: "setupCompleted") {

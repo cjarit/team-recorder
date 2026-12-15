@@ -197,6 +197,7 @@ class StatusBarController {
                 self?.openPrefPane(pane.rawValue)
             },
             openWindow:        { [weak self] in DispatchQueue.main.async { self?.openSettingsWindow() } },
+            retryNotes:        { path in MainActor.assumeIsolated { HandoffQueue.shared.retry(path: path) } },
             quit:              { NSApp.terminate(nil) }
         )
     }
@@ -234,11 +235,12 @@ class StatusBarController {
             screenRecording: PermissionChecker.screenRecording(),
             microphone: PermissionChecker.microphone(),
             calendar: PermissionChecker.calendar(),
-            levels: s?.state == "recording" ? RecorderLevels.load() : nil
+            levels: s?.state == "recording" ? RecorderLevels.load() : nil,
+            notes: MainActor.assumeIsolated { HandoffQueue.shared.summary }
         )
     }
 
-    private func updatePopover() {
+    func updatePopover() {
         hostingController?.rootView = PopoverView(snapshot: makeSnapshot(), actions: makeActions())
     }
 

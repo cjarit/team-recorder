@@ -538,6 +538,7 @@ private struct StatusTab: View {
 private struct GeneralTab: View {
     @ObservedObject var model: SettingsModel
     @AppStorage("notifyOnSave") private var notifyOnSave = true
+    @AppStorage(HandoffQueue.enabledKey) private var makeMeetingNotes = false
 
     var body: some View {
         Form {
@@ -584,6 +585,13 @@ private struct GeneralTab: View {
                     Text("Changing a setting here restarts the watcher.")
                     if model.isRecording { Text("Change after the current recording") }
                 }
+            }
+            Section {
+                Toggle("Make meeting notes", isOn: $makeMeetingNotes)
+            } header: {
+                Text("Meeting notes")
+            } footer: {
+                Text("After each recording of 3 minutes or more, MeetingTranscriber transcribes it on this Mac and Claude writes Thai notes to Documents › Meeting Notes. Needs MeetingTranscriber and the Claude CLI.")
             }
         }
         .formStyle(.grouped)

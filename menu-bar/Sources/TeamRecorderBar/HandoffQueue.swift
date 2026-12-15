@@ -38,6 +38,13 @@ final class HandoffQueue {
     private static let transcriberApp = URL(fileURLWithPath: "/Applications/MeetingTranscriber.app")
 
     var notify: ((String, String?) -> Void)?
+    var onChange: (() -> Void)?
+
+    struct Summary {
+        var activeCount: Int
+        var activeNote: String?
+        var failed: [HandoffItem]
+    }
 
     private(set) var items: [HandoffItem] = []
     private var timer: Timer?
@@ -53,7 +60,21 @@ final class HandoffQueue {
         items = Self.loadItems()
     }
 
-    private static var enabled: Bool { UserDefaults.standard.bool(forKey: enabledKey) }
+    static var enabled: Bool { UserDefaults.standard.bool(forKey: enabledKey) }
+
+    var summary: Summary? {
+        guard Self.enabled else { return nil }
+        let active = items.filter { $0.state != .done && $0.state != .failed }
+        let failed = items.filter { $0.state == .failed && Date().timeIntervalSince($0.updatedAt) < 24 * 3600 }
+        guard !active.isEmpty || !failed.isEmpty else { return nil }
+        return Summary(activeCount: active.count, activeNote: active.compactMap(\.lastError).first, failed: failed)
+    }
+
+    func retry(path: String) {
+        update(path) { $0.state = .pending; $0.attempts = 0; $0.lastError = nil }
+        save()
+        tick()
+    }
 
     private static var supportDir: URL { RecorderStatus.statusFileURL.deletingLastPathComponent() }
     private static var fileURL: URL { supportDir.appendingPathComponent("handoff.json") }
@@ -392,5 +413,6 @@ final class HandoffQueue {
         } catch {
             NSLog("[TeamRecorderBar] handoff: could not save queue: \(error)")
         }
+        onChange?()
     }
 }

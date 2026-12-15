@@ -18,6 +18,7 @@ struct PopoverSnapshot {
     var microphone: PermissionStatus
     var calendar: PermissionStatus
     var levels: RecorderLevels?
+    var notes: HandoffQueue.Summary?
 }
 
 enum PermissionPane: String {
@@ -36,6 +37,7 @@ struct PopoverActions {
     var openFolder: () -> Void
     var openPermission: (PermissionPane) -> Void
     var openWindow: () -> Void
+    var retryNotes: (String) -> Void
     var quit: () -> Void
 }
 
@@ -50,6 +52,11 @@ struct PopoverView: View {
             sectionLabel("Last Recording")
             lastRecordingRow
             Divider().padding(.vertical, 4)
+            if let notes = snapshot.notes {
+                sectionLabel("Meeting Notes")
+                notesRows(notes)
+                Divider().padding(.vertical, 4)
+            }
             if permissionsNeedAttention {
                 sectionLabel("Permissions")
                 permissionRow("Screen Recording", snapshot.screenRecording, .screenRecording)
@@ -191,6 +198,46 @@ struct PopoverView: View {
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
+        }
+    }
+
+    @ViewBuilder
+    private func notesRows(_ notes: HandoffQueue.Summary) -> some View {
+        if notes.activeCount > 0 {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 8) {
+                    Image(systemName: "clock").foregroundStyle(.secondary).frame(width: 16)
+                    Text(notes.activeCount == 1 ? "Notes waiting for 1 meeting" : "Notes waiting for \(notes.activeCount) meetings")
+                }
+                if let note = notes.activeNote {
+                    Text(note)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .padding(.leading, 24)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+        }
+        ForEach(notes.failed, id: \.path) { item in
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange).frame(width: 16)
+                    Text("Notes failed: \(item.title)").lineLimit(1).truncationMode(.middle)
+                    Spacer()
+                    Button("Retry") { actions.retryNotes(item.path) }
+                        .controlSize(.small)
+                }
+                if let error = item.lastError {
+                    Text(error)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .padding(.leading, 24)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
         }
     }
 

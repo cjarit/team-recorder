@@ -72,3 +72,10 @@ Stub-server test (test build swapped in while not recording, API pointed at a lo
 - Fresh items, meta written after launch: speech 0.5 → pending and submitted on the next tick; speech 0.01 → dropped from the queue.
 - Not tested: MeetingTranscriber closed (app launch by the queue), a real transcript job, the network-down path, a recording starting mid-notes. Step 3's gate run covers these.
 - Kept as `plan/poc-transcription/handoff-stub-test.sh` (fixtures written at launch, 4 items, 6 checks; each check seen to FAIL on a planted defect). First run 19:48–19:57: 6/6 PASS, installed app restored.
+
+## Step 2 result (2026-12-15)
+- Settings → General → "Meeting notes": switch "Make meeting notes" (`makeMeetingNotes`, default off) with a footer saying what it does and what it needs.
+- Popover: a "Meeting Notes" section, shown only when the switch is on and something is open: "Notes waiting for N meetings" with the first item's reason (e.g. "MeetingTranscriber is closed"), and "Notes failed: <title>" for 24 h with a **Retry** button (added beyond the plan: without it a failed item has no way forward). The popover refreshes when the queue saves.
+- Checked by the owner on the test build with a seeded failed and waiting item: both places show as intended.
+- Verify line "toggle off leaves the list empty after a recording; toggle on fills it": not run on a real recording. The off path is the first guard in `enqueue`; the on path is covered by the step 3 gate run.
+- Queue regression (`handoff-stub-test.sh`) on the step-2 build: 6/6 PASS (20:07–20:15).

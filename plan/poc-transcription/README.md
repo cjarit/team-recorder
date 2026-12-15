@@ -37,3 +37,6 @@ Plan: `~/Documents/MeetingTranscriber PoC/plan/transcription-poc-plan.md` (outsi
 
 ## Hand-off queue test (Phase 1)
 `make menu-bar`, then `bash plan/poc-transcription/handoff-stub-test.sh` (~12 min). Swaps in the built app against a local stub server, checks 6 queue paths, restores the installed app. Refuses to start while recording. `--check <handoff.json> <notes-dir>` runs only the checks.
+
+## Phase 1 gate check
+After each gate meeting: `python3 plan/poc-transcription/gate-check.py` (reads the app queue and `~/Documents/Meeting Notes`, prints G1…Gn with no titles). Log results in `plan/phase1-gate-log.md`.
