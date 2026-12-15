@@ -34,3 +34,6 @@ Plan: `~/Documents/MeetingTranscriber PoC/plan/transcription-poc-plan.md` (outsi
 
 ## Our side
 `SKIP_MIXDOWN=1` (added 2026-12-14 to `~/Library/Application Support/Team Recorder/.env`) is no longer needed: remove it before the first run.
+
+## Hand-off queue test (Phase 1)
+`make menu-bar`, then `bash plan/poc-transcription/handoff-stub-test.sh` (~12 min). Swaps in the built app against a local stub server, checks 6 queue paths, restores the installed app. Refuses to start while recording. `--check <handoff.json> <notes-dir>` runs only the checks.

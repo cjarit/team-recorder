@@ -71,3 +71,4 @@ Stub-server test (test build swapped in while not recording, API pointed at a lo
 - Item older than 30 min with no mixdown meta: moved to pending at launch, then submitted → transcribing → notes → `done` (19:38–19:43). MoM `.md` + `.checks.txt` written with the right title, date and time; draft, prompt and raw files removed; the change list had 2 rewrites.
 - Fresh items, meta written after launch: speech 0.5 → pending and submitted on the next tick; speech 0.01 → dropped from the queue.
 - Not tested: MeetingTranscriber closed (app launch by the queue), a real transcript job, the network-down path, a recording starting mid-notes. Step 3's gate run covers these.
+- Kept as `plan/poc-transcription/handoff-stub-test.sh` (fixtures written at launch, 4 items, 6 checks; each check seen to FAIL on a planted defect). First run 19:48–19:57: 6/6 PASS, installed app restored.
