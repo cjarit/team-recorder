@@ -73,6 +73,14 @@ From Anthropic's Help Center (two articles read) and launch coverage. Help Cente
 - Template adds one machine-readable line at the top: `classification: internal | restricted` + reason. Restricted when the meeting discusses a named person's hiring, performance, pay, health, staffing or leave (the KB's own definition); unsure → restricted.
 - Output folder: a staging folder outside both the recordings folder and the vault.
 
+**[3b] KB triage (owner direction 2026-12-16; sketch, non-binding until tested)**
+- Owner: "ถ้าจะ automate ต้องวิเคราะห์ก่อน แล้วตัดสินใจว่าควรเอาเข้า KB ไหม". So not every MoM goes to [4].
+- Per MoM, Claude reads the MoM, the KB `Main/index.md` and the matching hub, and writes one decision: `kb: yes | no`, reason, target hub/notes, classification.
+- Likely `no`: test or accidental calls, calls with no decision, task or new fact, a meeting already in the KB (duplicate), content outside every KB domain. Unsure → `yes` with the reason, so nothing is dropped silently.
+- `no` keeps the MoM in `~/Documents/Meeting Notes/` (still feeds Duet tasks); only `yes` reaches [4].
+- First test: the 15 backlog recordings of 4, 14 and 15 Dec (queued 2026-12-16 00:13): triage each, owner reviews the decisions on one page, approved ones ingested with `kb-curator`. Measure: share the owner overturns, and why.
+- Signal that speech level cannot triage: all 15 have speechRatio 0.27–0.71 (meta files), including the 291-min recording.
+
 **[4] KB drop**
 - For each finished job: write `Main/raw/meeting transcription/<YYYY-MM-DD> <title>.md` = header (title, start time, duration, source audio path, engine + model + template, classification, `ai_generated: true`) + MoM; transcript `.txt` beside it.
 - Audio stays in `~/Documents/Teams Recording` (never copied into the vault).

@@ -31,3 +31,9 @@ One old recording (10 min, today 13:17) seeded as `pending` into the installed q
 - `gate-check.py`: all checks ok (title/date/time match, `.md`/`.checks.txt`/`.txt`, 0 temp files). Its end → MoM value (630 min) is meaningless here: old recording.
 - Not checked: whether the "Meeting notes saved" notification appeared on screen.
 - Queue cleared afterwards (`handoff.json` = `[]`) so G1 is the first real meeting.
+
+## Findings outside the gate checks (2026-12-16)
+
+- **MeetingTranscriber shows "Permission Problem: Screen Recording / Accessibility denied" each time it is opened** (owner's Notification Center: 12:19 on 15 Dec, and at the rehearsal's launch). Its own meeting watching wants those permissions; V1 turns watching off, so the job still runs, but every launch by the queue adds this notification. Open: grant them, find their setting that silences it, or accept the noise.
+- **Team Recorder's own "Meeting notes saved" notification is not confirmed.** The owner's screenshot shows only MeetingTranscriber's group; `log show` for TeamRecorderBar 23:53–00:00 returned no lines (NSLog not kept at that level), so neither seen nor disproved. `notifyOnSave` is unset, so the default (on) applies.
+- **Backlog run:** 15 recordings of 4, 14 and 15 Dec seeded as `pending` at 00:13 on 16 Dec (not gate runs). The queue must be cleared before G1 again.
