@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run: bash handoff-poc.sh "<recording> - HH-MM_DD-MM-YYYY.m4a"  -> Phase 1 step 0 by hand: guard, MeetingTranscriber transcript (opens the app if needed), then the MoM into ~/Documents/Meeting Notes/. Template: $MOM_TEMPLATE (default App Support/Team Recorder/mom-template.md, kept outside the repo).
+# Run: bash handoff-poc.sh "<recording> - HH-MM_DD-MM-YYYY.m4a"  -> Phase 1 step 0 by hand: guard, MeetingTranscriber transcript (opens the app if needed), MoM, value check; writes <stem>.txt, <stem>.md and <stem>.checks.txt into ~/Documents/Meeting Notes/. Template: $MOM_TEMPLATE (default App Support/Team Recorder/mom-template.md, kept outside the repo).
 here="$(cd "$(dirname "$0")" && pwd)"
 rec="$1"; out_dir="${MOM_DIR:-$HOME/Documents/Meeting Notes}"; tpl="${MOM_TEMPLATE:-$HOME/Library/Application Support/Team Recorder/mom-template.md}"
 base="$(basename "$rec" .m4a)"
@@ -15,4 +15,7 @@ echo "job $job submitted $(date +%T)"
 while :; do s=$(curl -s -H "Authorization: Bearer $(cat "$tok")" $api/v1/jobs/$job); st=$(echo "$s" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("state",""))' 2>/dev/null); [ "$st" = done ] && break; [ "$st" = error ] && { echo "job error: $s"; exit 1; }; sleep 30; done
 trp=$(echo "$s" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("transcriptPath",""))'); echo "transcript done $(date +%T)"
 mkdir -p "$out_dir"; stem="${start%% *} $hhmm $title"
-cp "$trp" "$out_dir/$stem.txt" && bash "$here/make-mom.sh" "$out_dir/$stem.txt" "$title" "$start" "$tpl" "$out_dir/$stem.md" && echo "MoM done $(date +%T)"
+cp "$trp" "$out_dir/$stem.txt" && bash "$here/make-mom.sh" "$out_dir/$stem.txt" "$title" "$start" "$tpl" "$out_dir/$stem.draft.md" >/dev/null || exit 1
+bash "$here/check-values.sh" "$out_dir/$stem.draft.md" "$out_dir/$stem.txt" "$tpl" "$out_dir/$stem.md" || echo "value check failed: the unchecked draft was copied as the MoM" >&2
+mv -f "$out_dir/$stem.md.changes.txt" "$out_dir/$stem.checks.txt" 2>/dev/null; rm -f "$out_dir/$stem.draft.md" "$out_dir/$stem.md.values.txt"
+echo "MoM done $(date +%T)"
