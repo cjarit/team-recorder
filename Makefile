@@ -75,6 +75,8 @@ menu-bar: cert-check icon watcher-pyz
 	@cp watcher.pyz "$(MENU_BAR_APP)/Contents/Resources/"
 	@cp recorder/recorder "$(MENU_BAR_APP)/Contents/Resources/"
 	@cp .env.example "$(MENU_BAR_APP)/Contents/Resources/"
+	@cp plan/poc-transcription/make-mom.sh plan/poc-transcription/check-values.sh \
+	       "$(MENU_BAR_APP)/Contents/Resources/"
 	@codesign -s "$(SIGN_ID)" --force \
 	    --entitlements recorder/entitlements.plist \
 	    "$(MENU_BAR_APP)/Contents/Resources/recorder"

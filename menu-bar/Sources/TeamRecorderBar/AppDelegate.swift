@@ -13,6 +13,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         healAfterVersionChange()
 
         statusBarController = StatusBarController()
+        HandoffQueue.shared.notify = { [weak self] body, path in
+            self?.statusBarController?.sendNotification(body: body, filePath: path)
+        }
+        HandoffQueue.shared.start()
 
         if !UserDefaults.standard.bool(forKey: "setupCompleted") {
             // First run — show the permission setup guide.

@@ -34,7 +34,7 @@ class StatusBarController {
     private var speechCheckTimers: [String: Timer] = [:]
     static let speechMinRatio = 0.05
     // ไฟล์สั้นกว่า MIN_DURATION (teams_recorder_v2.py) ใช้กฎ "Teams Call (Short)" เดิม ไม่ย้ายไป Empty
-    private static let shortCallSeconds = 180.0
+    static let shortCallSeconds = 180.0
     private static let speechCheckTries = 45
 
     init() {
@@ -407,10 +407,13 @@ class StatusBarController {
                 self.speechCheckTimers[path] = nil
                 if meta.speechRatio < Self.speechMinRatio && meta.durationSec >= Self.shortCallSeconds {
                     self.moveToEmpty(path: path, ratio: meta.speechRatio)
+                } else if meta.durationSec >= Self.shortCallSeconds {
+                    MainActor.assumeIsolated { HandoffQueue.shared.enqueue(path: path, metaPresent: true) }
                 }
             } else if tries >= Self.speechCheckTries {
                 t.invalidate()
                 self.speechCheckTimers[path] = nil
+                MainActor.assumeIsolated { HandoffQueue.shared.enqueue(path: path, metaPresent: false) }
             }
         }
     }
@@ -608,7 +611,7 @@ class StatusBarController {
         sendNotification(body: "Saved: \(name ?? URL(fileURLWithPath: path).lastPathComponent)", filePath: path)
     }
 
-    private func sendNotification(body: String, filePath: String?) {
+    func sendNotification(body: String, filePath: String?) {
         let content = UNMutableNotificationContent()
         content.title = "Team Recorder"
         content.body = body

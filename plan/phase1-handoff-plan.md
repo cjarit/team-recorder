@@ -63,3 +63,11 @@ Gate: 5 consecutive real meetings, each with the correct title and time and a Mo
 - One-pass prompt (check the whole MoM at once): fixed 2 of 4 known wrong values. List-first prompt: fixed 4 of 4, and marked one plainly stated value "(ฟังไม่ชัด)".
 - 8 write + check runs, same batch, keys v2 (`notes/grading-wc.md`): wrong values in **1 of 8** MoMs (before the check: 3 of 8) — a dev start date put in a task's due column; the checker kept it because the date itself is true. Facts M1 83/83/83/100 %, M2 67/75/58/67 % (M2's July fact is not in the transcript). Terms M1 7–8/8, M2 11–12/12. Over-caution rose to 1–6 values per MoM (fewer if digits plain but unit unclear are excluded).
 - Reading: the check removes most wrong values at the cost of more "(ฟังไม่ชัด)" marks; it does not reach 0, so V1 still relies on the owner reading each MoM.
+
+## Step 1 result (2026-12-15)
+`HandoffQueue.swift` in the menu-bar app: a queue in `handoff.json` (App Support), one step per 2-minute tick, skipped while recording; off unless `makeMeetingNotes` is set. Built with `make menu-bar` (0 warnings), signed, not installed.
+Stub-server test (test build swapped in while not recording, API pointed at a local stub, notes to a scratch folder; installed app, settings and queue file restored after):
+- Submit that always fails (HTTP 500): attempts 1 → 2 → 3, then `failed`, stops retrying (19:32–19:36). The notification was not watched on screen.
+- Item older than 30 min with no mixdown meta: moved to pending at launch, then submitted → transcribing → notes → `done` (19:38–19:43). MoM `.md` + `.checks.txt` written with the right title, date and time; draft, prompt and raw files removed; the change list had 2 rewrites.
+- Fresh items, meta written after launch: speech 0.5 → pending and submitted on the next tick; speech 0.01 → dropped from the queue.
+- Not tested: MeetingTranscriber closed (app launch by the queue), a real transcript job, the network-down path, a recording starting mid-notes. Step 3's gate run covers these.
