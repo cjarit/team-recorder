@@ -5,6 +5,8 @@ Write the meeting notes in Thai. Keep product names, feature names and design te
 
 When a word in the transcript is clearly a misrecognition and the intended word is evident from context, use the intended word in the notes. When you are not sure, keep the transcript's word and mark it with (?). Never invent facts, names, numbers, dates or decisions that are not in the transcript.
 
+Numbers, dates, months, times, durations, money and people's names: never write a value you guessed, not even inside brackets or next to a (?). If the value is unclear, write what was heard in quotes followed by (ฟังไม่ชัด), with no alternative value.
+
 Return ONLY the finished Markdown document, with no explanation before or after.
 
 Use exactly this structure:
