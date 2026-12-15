@@ -1,0 +1,37 @@
+# Transcription PoC — runbook
+
+Plan: `../transcription-poc-plan.md` (v5). Installed 2026-12-14: MeetingTranscriber 0.9.0, Developer ID notarized (Roman Passler, 6TT96JB58N), cask trusted alone (`brew trust --cask`, not the whole tap). Never launched yet.
+
+## Order of work
+1. Match M2 (a June KB note ↔ a two-track recording). M1 is a 4 Dec meeting (mono).
+2. Build `terms.tsv` here and `people.tsv` in the work folder, from the KB (route: `/kb:archivist` — index → hub → pages), leaving out the notes of M1 and M2. The owner confirms `people.tsv`.
+3. Build `M1-key.tsv` / `M2-key.tsv` from each meeting's KB note; the owner spot-checks 5 items each.
+4. Write `score_transcript.py` and pass its self-test (planted defects, see the plan).
+5. Preset their app, launch, run T1; show the owner T1's raw output; then T2–T5.
+6. Notes stage: a, a′, c.
+
+## Files here (in the repo; no people names, no meeting content)
+- `terms.tsv` — to be built. `glossary-draft.md` is the 16-term seed it replaces.
+- `score_transcript.py` — to be written. Run: `python3 score_transcript.py <transcript.txt> <key.tsv> terms.tsv <people.tsv> [--tracks app.wav mic.wav]`.
+- `mt-guard.sh` — runs a command only while Team Recorder is not recording.
+- `run-notes.sh` — one notes-only call built like their app's (template, diarization note, transcript; Sonnet, no tools).
+- `error-profile.md` — the transcriber's typical errors, measured on T1–T4; goes into arm c.
+- `notes-template-th.md` (arms a, a′) and `notes-template-th-glossary.md` (arm c; built by `bash build-glossary-template.sh`; to be changed to read `terms.tsv` + `people.tsv` and write the result outside the repo, since it will contain names).
+- `prepare-input.sh` — `bash prepare-input.sh "<two-track recording>.m4a" <out-dir>` → `two-track/<stem>_app.wav` + `_mic.wav` and `mono/<stem>.m4a`. Tested on a synthetic file (track 1 → `_app`, track 2 → `_mic`; mono input FAILs).
+
+## Work folder (outside the repo, the recordings folder and the vault)
+`~/Documents/MeetingTranscriber PoC/`
+- `reference/people.tsv` — names. Never committed, never pasted into chat (counts only).
+- `keys/` — per-meeting keys. `runs/T1` … `T5/` — inputs (copies) and outputs. `output/` — their app's output folder.
+- `stage1/` — leftover from v4 (copy of recording #2); unused.
+
+## Their app
+- Preset before first launch (`defaults write app.meetingtranscriber …`): `transcriptionEngine` = WhisperKit, `whisperLanguage` = `th` (default is `de`), `protocolProvider` = None, local API on (`debugRPCEnabled`). Confirm each raw value in `S/AppSettings.swift` before writing it.
+- Do not launch it during a meeting or while Team Recorder is recording (it probes the mic at launch).
+  Run every launch and every job submit through `bash mt-guard.sh <command>`: it stops (exit 1) while Team Recorder is recording (`bash mt-guard.sh --self-test`: 3 checks; both planted defects FAIL). Why: 2026-12-15, T3 ran and the app was relaunched for T4 during a live meeting because the check was read but not used as a gate; the recording stayed healthy. A long job is not re-checked while it runs.
+- Transcript-only run: `POST /v1/transcribe` with `path` (mono) — auto-skips speaker naming. Two-track: `POST /v1/jobs` with both WAV paths, then `POST /v1/jobs/<id>/naming/skip`. Token: read `~/Library/Application Support/MeetingTranscriber/.rpc-token` on every call.
+- Output folder: `~/Documents/MeetingTranscriber PoC/output`. Never `~/Documents/Teams Recording` or a folder inside it.
+- Notes stage: switch the provider to Claude CLI and set the default template before queueing (the template is fixed when a job is queued); notes-only from a transcript = menu → "Generate Meeting Notes from Transcript…", on a copy named without a leading `yyyyMMdd_HHmm` and with no `.md` of the same name beside it.
+
+## Our side
+`SKIP_MIXDOWN=1` (added 2026-12-14 to `~/Library/Application Support/Team Recorder/.env`) is no longer needed: remove it before the first run.
