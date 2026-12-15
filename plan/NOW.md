@@ -14,12 +14,12 @@
 - Waiting on the owner (morning 2026-12-16):
   - Round-2 listen-check review page (16 items) — `nlm-open-2026-12-16b-check.html` in the work folder.
   - KB triage review page (5 decisions, 17 meetings, 10 conflicts) — `kb-triage-2026-12-16-check.html` in the work folder.
-  - NotebookLM prompts for 10 MoMs (`<stem>.nlm-check*.txt` beside each MoM); or authenticate the notebooklm MCP (`setup_auth`) so the asking can run without copy-paste.
+  - NotebookLM prompts: needed only for the 6 unchecked MoMs proposed for the KB (of 10 unchecked) (`<stem>.nlm-check*.txt` beside each MoM); or authenticate the notebooklm MCP (`setup_auth`) so the asking can run without copy-paste.
   - MeetingTranscriber's "Permission Problem" notification on every launch: grant, silence, or accept.
-  - Push: 16 commits unpushed (`git log origin/main..`); some plan/lesson lines name team terms and one product — public repo, owner to say keep, reword before push, or leave.
+  - Push: every commit since 2026-12-16 00:00 is unpushed (`git log origin/main..`); some plan/lesson lines name team terms and one product — public repo, owner to say keep, reword before push, or leave.
   - Value-check marker fix (`check-values.sh` accepts `## =====MOM=====`): needs rebuild + reinstall, owner's go; before G1 if possible.
   - Stop `caffeinate` in the terminal tab (backlog done).
-- iPhone Duo MoM check done 2026-12-16 (result in `phase1-handoff-plan.md` → Step 0 result); 3 spots wait for the owner to listen (10 column, one name, a unit).
+- iPhone Duo MoM check done 2026-12-16 (result in `phase1-handoff-plan.md` → Step 0 result); the owner ruled its 3 open spots on the round-1 review page (16 Dec).
 - 9 recordings with no readable audio stream (checked 2026-12-16): all 9 report `moov atom not found` (writer never finalized), all dated 28 May–28 Sep 2026, i.e. before v1.2.4 (29 Sep) made files playable under a kill; none since. 4 carry `INCOMPLETE_`, 5 have normal names (in project folders). Recovery would need `untrunc --mk-frag` (not installed; lossy, see CLAUDE.md Known Issues) — owner decides whether those meetings are worth it.
 
 ## Previous focus (2026-10-08) — v2.0 on `main`, v1.2.x maintenance on `release/1.x`
