@@ -35,7 +35,7 @@ EOF
     printf '\n\nOwner-confirmed spellings and team terms (these override NotebookLM; a NotebookLM spelling that contradicts them is not applied and not listed as open):\n'
     sed -n '/^## Team terms/,/^Do NOT include/p' "$HOME/Library/Application Support/Team Recorder/mom-template.md" | grep -v '^Do NOT include'
     printf '\n\nNotebookLM answers:\n'
-    cat "$ans"
+    cat "$stem".nlm-answers*.txt
   } > "$tmp"
   env -i HOME="$HOME" USER="$USER" PATH="/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin" CLAUDE_CODE_SAFE_MODE=1 claude -p - --model sonnet --tools "" --strict-mcp-config < "$tmp" > "$raw"
   rc=$?
