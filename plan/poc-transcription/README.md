@@ -1,22 +1,21 @@
 # Transcription PoC — runbook
 
-Plan: `../transcription-poc-plan.md` (v5). Installed 2026-12-14: MeetingTranscriber 0.9.0, Developer ID notarized (Roman Passler, 6TT96JB58N), cask trusted alone (`brew trust --cask`, not the whole tap). Never launched yet.
+Plan: `~/Documents/MeetingTranscriber PoC/plan/transcription-poc-plan.md` (outside the repo: meeting content) (v5). The terms table and glossary drafts live beside it in that `plan/` folder. Installed 2026-12-14: MeetingTranscriber 0.9.0, Developer ID notarized (Roman Passler, 6TT96JB58N), cask trusted alone (`brew trust --cask`, not the whole tap). Never launched yet.
 
 ## Order of work
 1. Match M2 (a June KB note ↔ a two-track recording). M1 is a 4 Dec meeting (mono).
-2. Build `terms.tsv` here and `people.tsv` in the work folder, from the KB (route: `/kb:archivist` — index → hub → pages), leaving out the notes of M1 and M2. The owner confirms `people.tsv`.
+2. Build `terms.tsv` (work folder `plan/`) and `people.tsv` (work folder `reference/`), from the KB (route: `/kb:archivist` — index → hub → pages), leaving out the notes of M1 and M2. The owner confirms `people.tsv`.
 3. Build `M1-key.tsv` / `M2-key.tsv` from each meeting's KB note; the owner spot-checks 5 items each.
 4. Write `score_transcript.py` and pass its self-test (planted defects, see the plan).
 5. Preset their app, launch, run T1; show the owner T1's raw output; then T2–T5.
 6. Notes stage: a, a′, c.
 
 ## Files here (in the repo; no people names, no meeting content)
-- `terms.tsv` — to be built. `glossary-draft.md` is the 16-term seed it replaces.
-- `score_transcript.py` — to be written. Run: `python3 score_transcript.py <transcript.txt> <key.tsv> terms.tsv <people.tsv> [--tracks app.wav mic.wav]`.
+- `score_transcript.py` — scores a transcript or MoM against a key. Run: `python3 score_transcript.py <transcript.txt> <key.tsv> <work>/plan/terms.tsv <work>/reference/people.tsv [--all-people] [--show-people]`; `--self-test` checks it.
 - `mt-guard.sh` — runs a command only while Team Recorder is not recording.
 - `run-notes.sh` — one notes-only call built like their app's (template, diarization note, transcript; Sonnet, no tools).
 - `error-profile.md` — the transcriber's typical errors, measured on T1–T4; goes into arm c.
-- `notes-template-th.md` (arms a, a′) and `notes-template-th-glossary.md` (arm c; built by `bash build-glossary-template.sh`; to be changed to read `terms.tsv` + `people.tsv` and write the result outside the repo, since it will contain names).
+- `notes-template-th.md` (arms a, a′) and arm c template (built outside the repo by `bash build-glossary-template.sh <terms.tsv> <people.tsv> <out.md>`; to be changed to read `terms.tsv` + `people.tsv` and write the result outside the repo, since it will contain names).
 - `prepare-input.sh` — `bash prepare-input.sh "<two-track recording>.m4a" <out-dir>` → `two-track/<stem>_app.wav` + `_mic.wav` and `mono/<stem>.m4a`. Tested on a synthetic file (track 1 → `_app`, track 2 → `_mic`; mono input FAILs).
 
 ## Work folder (outside the repo, the recordings folder and the vault)

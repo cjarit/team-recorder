@@ -1,6 +1,6 @@
 # Meeting → MoM → KB automation — spec + plan (v3, 2026-12-14 — after the owner's grill session)
 
-Status: draft for the owner's decisions. Nothing here is built. Everything after Phase 0 is gated on the transcription PoC (`transcription-poc-plan.md`, v4), which has not run yet.
+Status: draft for the owner's decisions. Nothing here is built. Everything after Phase 0 is gated on the transcription PoC (PoC plan in `~/Documents/MeetingTranscriber PoC/plan/`, v4), which has not run yet.
 
 ## 1. Goal
 A meeting ends and, with no clicks: the audio is saved, transcribed on the Mac, summarised as MoM in Thai, dropped into the Knowledge Base raw folder, and picked up by a scheduled ingest. Claude Duet adds the proactive layer on top.
@@ -13,7 +13,7 @@ A meeting ends and, with no clicks: the audio is saved, transcribed on the Mac, 
 5. **Scope:** the owner's Mac first; a shareable product for other teams later.
 
 ## 1b. Grill log (2026-12-14) — the owner's answers
-- **PoC test files:** first recording #2 with a listening key; later the same day redirected by the owner to old recordings that have notes in the KB raw folder, transcript tested first (`transcription-poc-plan.md` v5).
+- **PoC test files:** first recording #2 with a listening key; later the same day redirected by the owner to old recordings that have notes in the KB raw folder, transcript tested first (the PoC plan in `~/Documents/MeetingTranscriber PoC/plan/` v5).
 - **Reference for names and terms:** the KB. The calendar is not used (it mostly holds non-work entries).
 - **PoC pass bar:** facts ≥ 9/10; terms ≥ 8/10; wrong corrections ≤ 1, and 0 on names, numbers, dates.
 - **Ingest:** Mode B. Target: the ingest writes everything to the KB itself. During the pilot it writes every category from day one; the owner reads the summary after each run and adjusts the rules.

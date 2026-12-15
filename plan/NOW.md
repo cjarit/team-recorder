@@ -3,7 +3,7 @@
 ## Current focus (2026-12-15) — on-device transcription PoC (T1–T4 and notes stage run; T8a running)
 
 - Direction: Team Recorder keeps recording; transcription and Thai meeting notes move from NotebookLM to MeetingTranscriber (their app as the engine, not a fork). Decisions: `plan/DECISIONS.md` → 2026-12-14.
-- PoC plan: `plan/transcription-poc-plan.md` (v5). Runbook: `plan/poc-transcription/README.md`. Status 2026-12-15: T1–T4 and the notes stage are done, and every MoM fails the pass bar. The facts missed by all MoMs are not in the transcripts, so the transcriber is the limit. T8a (Thai small model) is running. Results: plan → T1/T2–T3/T4/Notes stage result.
+- PoC plan: `~/Documents/MeetingTranscriber PoC/plan/transcription-poc-plan.md` (outside the repo: meeting content) (v5). Runbook: `plan/poc-transcription/README.md`. Status 2026-12-15: T1–T4 and the notes stage are done, and every MoM fails the pass bar. The facts missed by all MoMs are not in the transcripts, so the transcriber is the limit. T8a (Thai small model) is running. Results: plan → T1/T2–T3/T4/Notes stage result.
 - Full chain after the PoC (MoM → KB raw → scheduled ingest → Claude Duet): `plan/automation-spec.md` (v3).
 - Team Recorder itself is unchanged: v2.0.1 released 2026-10-27. The v2.0 section below is history.
 - Open (2026-12-15 retro, `plan/LESSONS.md` → Transcription PoC):

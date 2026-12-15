@@ -214,7 +214,7 @@ Both events exactly align with `start` and `stop` which run AVAudioEngine setup/
 ---
 
 ## 2026-12-15 — Two layers: tune the transcriber fully, and Claude corrects knowing its limits
-Owner, after T1, then clarified: tune Whisper and the transcriber app as far as it goes; Claude, which writes the MoM, must know the transcriber's limits and typical errors and still give the best summary. T1: of 8 missed terms, 3 were heard but spelled wrongly (a reader can fix them), 5 were not recognisable. Consequences: every app knob gets a run (T2–T8, one variable each); rules and prompts built from one meeting are scored on the other; an error profile from the runs goes into the notes template. Details: `transcription-poc-plan.md` → Owner direction (2026-12-15).
+Owner, after T1, then clarified: tune Whisper and the transcriber app as far as it goes; Claude, which writes the MoM, must know the transcriber's limits and typical errors and still give the best summary. T1: of 8 missed terms, 3 were heard but spelled wrongly (a reader can fix them), 5 were not recognisable. Consequences: every app knob gets a run (T2–T8, one variable each); rules and prompts built from one meeting are scored on the other; an error profile from the runs goes into the notes template. Details: the PoC plan (`~/Documents/MeetingTranscriber PoC/plan/transcription-poc-plan.md`) → Owner direction (2026-12-15).
 
 ## 2026-12-14 — Direction: on-device transcription via meeting-transcriber, our recorder stays
 
@@ -223,10 +223,10 @@ Owner, after T1, then clarified: tune Whisper and the transcriber app as far as 
 - **Rationale:** The owner wants processing on the Mac. Transcripts may go to Anthropic (Claude CLI writes the notes); today audio goes to Google and text to Anthropic, so this narrows it to one vendor. A teammate who tried it reports Thai transcription still makes mistakes and needs a vocabulary list.
 - **Not a fork:** their app is ~67k lines of Swift in `app/.../Sources` (~78k with `tools/`; tests ~137k) against our ~7k, with ~50 commits in the 30 days to 2026-12-14. A fork would need repeated merges. Our Thai title handling, Bluetooth fixes and AAC output are not in theirs.
 - **Open (PoC decides):** run their app as the engine through its Local Automation API (`POST /v1/jobs`, localhost, token file; groups `<stem>_app` + `<stem>_mic` WAV/FLAC into one two-track job) vs. port selected pieces into our app later. Our mixed mono file loses their two-track speaker separation; `SKIP_MIXDOWN=1` keeps the two tracks.
-- **PoC plan:** `plan/transcription-poc-plan.md` (v2, revised after review: glossary lives mainly in the notes template, because their vocabulary features barely work for unspaced Thai).
+- **PoC plan:** `~/Documents/MeetingTranscriber PoC/plan/transcription-poc-plan.md` (outside the repo: meeting content) (v2, revised after review: glossary lives mainly in the notes template, because their vocabulary features barely work for unspaced Thai).
 
 ### Automation chain: record → MoM → KB raw → scheduled ingest → Duet (owner's grill session, 2026-12-14)
 - **Decision (owner):** every MoM goes to the KB raw folder; the scheduled ingest writes to the KB itself from day one of the pilot (rules adjusted from each run's summary); Claude Duet is the follow-up secretary, messaging the owner in the Duet chat, on the owner's personal account; built for the owner first, a product for other teams later.
 - **Rule change (owner):** MoM of restricted meetings also goes to Duet. Exception written in the vault's root `CLAUDE.md`; it covers the MoM file only.
 - **Safeguards kept:** one vault commit per ingest run + a summary; unclear names/dates/numbers marked unverified; the classification line stays in the MoM for the ingest.
-- **Full spec, risks, gates:** `plan/automation-spec.md` (v3). PoC file and pass bar: `plan/transcription-poc-plan.md`.
+- **Full spec, risks, gates:** `plan/automation-spec.md` (v3). PoC file and pass bar: `~/Documents/MeetingTranscriber PoC/plan/transcription-poc-plan.md` (outside the repo: meeting content).
