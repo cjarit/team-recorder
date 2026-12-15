@@ -115,7 +115,7 @@ From Anthropic's Help Center (two articles read) and launch coverage. Help Cente
 Each phase ships something usable and stops at its gate.
 | Phase | Delivers | Gate (what the owner sees) |
 |---|---|---|
-| 0. PoC | Thai MoM quality known (existing plan v4) | PoC pass bar |
+| 0. PoC | Thai MoM quality known (existing plan v4) | PoC pass bar. **Closed 2026-12-15 as V1 with written limits** (`DECISIONS.md`): the owner reads every MoM before the KB until V2 meets the bar |
 | 1. Auto hand-off | Meeting ends → MoM file appears, no clicks | 5 consecutive real meetings: correct title and time, MoM present; one run with their app closed → job queued, recovered on launch |
 | 2. KB drop + classification | MoM + transcript in the KB raw folder with header | Planted fake 1:1 → classified `restricted`; 10 real MoM spot-checked by the owner |
 | 3. Scheduled ingest, full auto | Daily run writes to the KB and reports | 5 working days: a summary each day; a planted wrong name is written with the "unverified" mark; planted fake 1:1 lands only in a restricted note; one run reverted cleanly as a test |

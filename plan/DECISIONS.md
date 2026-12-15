@@ -213,6 +213,9 @@ Both events exactly align with `start` and `stop` which run AVAudioEngine setup/
 
 ---
 
+## 2026-12-15 — Transcription PoC closes as V1 with written limits; V2 tunes the transcriber
+Owner chose option ก after two template rounds. V1 = Team Recorder recording → MeetingTranscriber (WhisperKit large-v3, Thai) → MoM with the notes template + error profile + terms + names (arm c), and the owner reads every MoM before it enters the KB. Measured limits of V1 (2 old meetings, keys reduced to what was said): 0 wrong values in 4/4 MoMs; terms 6–12 of 8–12; facts 67–92 % against a 90 % bar; short phrases can be lost in transcription (M2 "เดือน 7"); run-to-run spread of up to 2 terms and 1 fact. V2: transcriber tuning (T5–T7, Thai large model T8b) and a larger key from more meetings, measured on new recordings. Risk named at the decision: if the owner stops reading MoMs before the KB, missed facts enter the KB unseen.
+
 ## 2026-12-15 — A guessed value inside "(?)" counts as a wrong value
 Owner chose option ก: a wrong number, date or name in the MoM fails the bar even when it is marked "(?)", because a reader or Duet may act on it. The notes template now forbids guessed values; an unclear value is written as heard, in quotes, with "(ฟังไม่ชัด)". Case: M1 arm c wrote "สัปดาห์ที่ 4-8 หรือ 4-11 ก.พ. (?)" where the meeting said January.
 

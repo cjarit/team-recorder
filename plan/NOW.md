@@ -1,14 +1,14 @@
 # Now — Team Recorder
 
-## Current focus (2026-12-15) — on-device transcription PoC (T1–T4 and notes stage run; T8a running)
+## Current focus (2026-12-15) — transcription PoC closed as V1; next: automation Phase 1 (auto hand-off), plan first
 
 - Direction: Team Recorder keeps recording; transcription and Thai meeting notes move from NotebookLM to MeetingTranscriber (their app as the engine, not a fork). Decisions: `plan/DECISIONS.md` → 2026-12-14.
 - PoC plan: `~/Documents/MeetingTranscriber PoC/plan/transcription-poc-plan.md` (outside the repo: meeting content) (v5). Runbook: `plan/poc-transcription/README.md`. Status 2026-12-15: T1–T4 and the notes stage are done, and every MoM fails the pass bar. The facts missed by all MoMs are not in the transcripts, so the transcriber is the limit. T8a (Thai small model) is running. Results: plan → T1/T2–T3/T4/Notes stage result.
 - Full chain after the PoC (MoM → KB raw → scheduled ingest → Claude Duet): `plan/automation-spec.md` (v3).
 - Team Recorder itself is unchanged: v2.0.1 released 2026-10-27. The v2.0 section below is history.
 - Open (2026-12-15 retro, `plan/LESSONS.md` → Transcription PoC):
-  - Waits on the owner: confirm the two "(inferred — confirm)" lines in the plan (pass bar judged on the MoM; keep large-v3 for T5–T7).
-  - Not settled: whether the facts missing from the transcripts were spoken at all. A listen to the matching minutes settles it.
+  - Settled 2026-12-15: pass bar on the MoM as shares; guessed values count as wrong; keys reduced to what was said (NotebookLM listen check); V1 with written limits (`DECISIONS.md`).
+  - V2 backlog: transcriber runs T5–T7 and T8b (Thai large model, needs conversion); a larger answer key from 2–3 more meetings.
   - Nothing committed yet.
 - Open finding, separate from the PoC: 9 recordings have no readable audio stream (not investigated).
 
