@@ -1,6 +1,6 @@
 # Phase 1 — Auto hand-off: meeting ends → MoM appears (plan, 2026-12-15)
 
-Status: plan only, nothing built. Parent: `automation-spec.md` §6 Phase 1. V1 limits: `DECISIONS.md` 2026-12-15.
+Status: owner decisions in (MoM folder `~/Documents/Meeting Notes/`; Team Recorder may open MeetingTranscriber when nothing records). Step 0 started 2026-12-15. Parent: `automation-spec.md` §6 Phase 1. V1 limits: `DECISIONS.md` 2026-12-15.
 
 ## Goal and gate (from the spec)
 A meeting ends; with no clicks, a Thai MoM file appears.
@@ -42,10 +42,18 @@ Gate: 5 consecutive real meetings, each with the correct title and time and a Mo
 - That the Claude CLI is found and signed in when the menu-bar app (a GUI process) runs the script; step 0 settles it, run from the app once.
 - Meeting end to MoM time: T4 was 11.5 min for 94 min of audio, plus about 40 s per notes call; not measured end to end.
 
-## Decisions for the owner
+## Decisions for the owner (answered 2026-12-15: 1 → b, 2 → a)
 1. **Where the MoM files land** (Phase 2 later moves them into the KB raw folder).
    - a. `~/Documents/Teams Recording/MoM/`, next to the recordings: easy to find. The runbook rule against their app writing inside `Teams Recording` was about their app's own output folder (its retention and clean-up). Here our script writes the files, so that rule does not apply, but the folder mixes notes into the recordings tree.
    - b. A separate `~/Documents/Meeting Notes/` (recommended): the recordings folder keeps only audio, and Phase 2 has one clean folder to read.
 2. **May Team Recorder open MeetingTranscriber by itself** when notes are waiting and nothing is recording?
    - a. Yes (recommended): the gate's closed-app case passes without you, and the guard keeps it out of meetings.
    - b. No: it waits until you open the app; the popover reminds you.
+
+## Step 0 result (2026-12-15)
+- `setup-mt-v1.sh`: 7 settings + API/watching read back OK (a renamed key was not planted).
+- `make-mom.sh` runs `claude` with an empty environment plus HOME, USER and PATH, like a GUI launch: it works with the owner's own login (answers "OK"). Before this, the session's environment leaked into the child call and wrote SDK log lines at the top of every MoM made in the PoC.
+- Regression on known answers (keys v2, Sonnet grader, `notes/grading-mm.md` in the work folder): header title and date correct in 4/4; terms M1 7/8 and 6/8, M2 12/12 twice; facts M1 92 % twice, M2 67 % twice; **wrong values in 3 of 4** (M2 "ทำโฟลล์ละ 2 เดิน" written as "2 รอบ"; M1 a dev-start date reused as another task's deadline, and "early January" for the 18th). Checked in the files by the main session.
+- So the c3 result "0 wrong values in 4/4" did not hold: across 8 c3-template MoMs, 3 have a wrong value. The V1 limit line in `DECISIONS.md` is corrected below it.
+- End to end on a real recording (52 min, today 10:07): submitted 12:22:59, transcript 12:30:00, MoM 12:31:10 (8 min 11 s after submit). File `2026-12-15 1007 <title>.md` in `~/Documents/Meeting Notes/`, heading with the right title, date and time. Owner read: pending.
+- Next (proposed, owner's go needed): a value-check pass after the MoM — one more Claude call that checks every number, date and name against the transcript and rewrites unsupported ones as heard + (ฟังไม่ชัด). Test: on the 3 MoMs with known wrong values, every wrong value fixed and no correct value changed; then 8 write+check runs.
