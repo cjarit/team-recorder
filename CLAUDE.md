@@ -41,6 +41,10 @@ Team Recorder/
 │       ├── RecorderStatus.swift      Codable mirror of status.json schema
 │       ├── PermissionChecker.swift   CGPreflightScreenCaptureAccess, AVCapture, EKEventStore
 │       └── SetupWindowController.swift  step-by-step first-run permission guide
+├── transcriber/             v3.0 (branch v3-transcription) — Swift CLI: WhisperKit + FluidAudio; file in → transcript with speakers
+│   ├── Package.swift        pins WhisperKit 1.1.1, FluidAudio 0.18.5
+│   └── Sources/transcriber/ main.swift (CLI + WhisperKit), Audio.swift (per-track read + RMS), Diarize.swift, Labels.swift
+├── THIRD-PARTY-NOTICES.md   Licences of the transcription libraries, models and code derived from Meeting Transcriber
 ├── setup.sh                 One-command setup for new machines
 ├── Makefile                 make run / test / setup / cert / build-recorder / watcher-pyz / menu-bar / dmg / release
 ├── .env.example             Config template — safe to commit
@@ -203,6 +207,22 @@ recorder --mixdown <file>     # merge dual-track recording into single mono AAC 
 | `ERROR: meeting_title_requires_macos_14` | `--meeting-title` called on macOS < 14 (ScreenCaptureKit single-shot API unavailable) |
 
 ---
+
+## Transcription (v3.0, branch `v3-transcription`)
+
+Scope of the app: record, transcribe, separate speakers. **The app calls no AI for notes.** Requirements `plan/v3.0-requirements.md`, spec `plan/v3.0-spec.md`, measurements `plan/v3.0-gate-log.md`.
+
+```
+recorder --mixdown   → moves the two-track original to <recordings>/Tracks/<name>, writes the mixed file in place, meta.json gets "tracks"
+HandoffQueue (app)   → engine "builtin": spawns Resources/transcriber <mixed> --out <notes>/<stem>.txt --model-dir … [--tracks <two-track>]
+                       engine "" (default): the old path through the MeetingTranscriber app's local API
+after exit 0         → runs the user's command (Settings → Transcription) with argv [transcript, title, "YYYY-MM-DD HH:MM", audio] — never through a shell
+```
+- The transcriber is its own process and binary; nothing in `recorder` or the Python watcher links it. While `status.json` says `recording`, the queue starts no job and suspends a running one.
+- Models: `~/Library/Application Support/Team Recorder/whisper/models/…` (WhisperKit variant folders + `openai/whisper-large-v3` tokenizer). FluidAudio keeps its diarizer models in its own Application Support folder.
+- "ฉัน" = the mic track is the louder voiced track for at least half of a line (`Labels.swift`, `kMicOverApp`, `kMeShare`); remote speakers come from the diarizer on the app track. Not validated against a listening key yet.
+- Measured, do not redo without a reason: VAD chunking is slower; turbo is ~9 % faster at the same score on one meeting; a 291-min file needs 2.9 GB and no chunking.
+- Tests: `bash plan/poc-transcription/handoff-builtin-test.sh` after `make menu-bar` (~10 min, posts test notifications, not while recording). The owner's notes step is `plan/poc-transcription/notes-hook.sh`.
 
 ## Key Files — Rules
 
