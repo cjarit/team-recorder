@@ -25,6 +25,13 @@ A meeting ends and, with no clicks: the audio is saved, transcribed on the Mac, 
 - **Follow-up channel:** Duet sends the brief and drafts to the owner in the Duet chat; nothing else is connected.
 - **Duet account:** the owner's personal Claude account.
 
+## 1c. Owner decisions (2026-12-16 grill) — rules the ingest follows
+
+- **Restricted content:** readable and ingestable. A note may mix tiers when the restricted part sits in a `> [!restricted]` callout with `has_restricted: true` in frontmatter. Warn the owner before exporting KB content that contains it (pdf, html, shareable files) or sending it to a cloud other than Microsoft and Anthropic. Raw files (audio, transcripts, MoMs before ingest) are outside the warning, so the NotebookLM listen check needs none. Full text: vault `CLAUDE.md` → Restricted notes, `GOVERNANCE.md` → Restricted rules.
+- **Conflicts with the KB:** grade first (clear decision → update; said in passing → dated status line, owner reviews). Latest value on top with date, source and status (`ใช้อยู่` / `รอยืนยัน` / `ยกเลิก`); old values kept below as history. Full text: `GOVERNANCE.md` → Conflicts between a source and the KB.
+- **MoMs without decisions** (dailies, rehearsals) still go in, as dated status lines ("วันที่ xx สถานะงานยังดำเนินอยู่"), unless a newer update exists.
+- **Skill demos** are reviews of other people's skills: specs go to one note per demo series; pass/fail and contributor changes go in a restricted callout.
+
 ## 2. What exists today (checked 2026-12-14)
 | Piece | State | Evidence |
 |---|---|---|
