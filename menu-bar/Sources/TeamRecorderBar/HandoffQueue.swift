@@ -391,6 +391,7 @@ final class HandoffQueue {
         guard FileManager.default.fileExists(atPath: command) else {
             update(item.path) { $0.lastError = "after-transcript command not found" }
             save()
+            notify?("After-transcript command not found: \(item.title)", transcript)
             return
         }
         let args = [transcript, item.title, item.start, item.path]
@@ -403,6 +404,18 @@ final class HandoffQueue {
         update(item.path) { $0.lastError = "after-transcript command exit \(status)" }
         save()
         notify?("After-transcript command failed: \(item.title)", transcript)
+    }
+
+    nonisolated(unsafe) private static var running: Process?
+    nonisolated private static let runningLock = NSLock()
+
+    nonisolated static func stopRunningProcess() {
+        runningLock.lock()
+        let process = running
+        runningLock.unlock()
+        guard let process, process.isRunning else { return }
+        process.resume()
+        process.terminate()
     }
 
     private static func runProcess(_ executable: URL, _ args: [String], timeout: TimeInterval,
@@ -424,6 +437,14 @@ final class HandoffQueue {
                 do { try p.run() } catch {
                     cont.resume(returning: (-1, error.localizedDescription))
                     return
+                }
+                if pauseWhileRecording {
+                    runningLock.lock(); running = p; runningLock.unlock()
+                }
+                defer {
+                    if pauseWhileRecording {
+                        runningLock.lock(); running = nil; runningLock.unlock()
+                    }
                 }
                 let deadline = Date().addingTimeInterval(timeout)
                 var paused = false

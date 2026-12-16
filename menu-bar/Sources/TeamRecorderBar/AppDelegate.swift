@@ -33,6 +33,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     func applicationWillTerminate(_ notification: Notification) {
         // Only stop a watcher this app started — never kills an externally-launched watcher
         WatcherManager.shared.stopManagedOnly()
+        HandoffQueue.stopRunningProcess()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

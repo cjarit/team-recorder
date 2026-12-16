@@ -83,6 +83,7 @@ menu-bar: cert-check icon watcher-pyz build-transcriber
 	       "$(MENU_BAR_APP)/Contents/Resources/"
 	@cp transcriber/.build/release/transcriber "$(MENU_BAR_APP)/Contents/Resources/"
 	@cp THIRD-PARTY-NOTICES.md "$(MENU_BAR_APP)/Contents/Resources/"
+	@rm -rf "$(MENU_BAR_APP)/Contents/Resources/LICENSES" && cp -R LICENSES "$(MENU_BAR_APP)/Contents/Resources/"
 	@codesign -s "$(SIGN_ID)" --force \
 	    --entitlements recorder/entitlements.plist \
 	    "$(MENU_BAR_APP)/Contents/Resources/recorder"
