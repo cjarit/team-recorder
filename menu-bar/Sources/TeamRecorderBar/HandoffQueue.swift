@@ -37,6 +37,17 @@ final class HandoffQueue {
     nonisolated private static let scriptTimeoutSeconds: TimeInterval = 600
     private static let transcriberApp = URL(fileURLWithPath: "/Applications/MeetingTranscriber.app")
 
+    static let engineKey = "transcriptionEngine"
+    static let engineBuiltin = "builtin"
+    static let modelKey = "transcriptionModel"
+    static let defaultModel = "openai_whisper-large-v3-v20240930"
+    static let languageKey = "transcriptionLanguage"
+    static let defaultLanguage = "th"
+    static let commandKey = "afterTranscriptCommand"
+    private static let builtinJobID = "builtin"
+    nonisolated private static let transcribeTimeoutSeconds: TimeInterval = 6 * 3600
+    nonisolated private static let recordingPollSeconds: TimeInterval = 3
+
     var notify: ((String, String?) -> Void)?
     var onChange: (() -> Void)?
 
@@ -97,7 +108,16 @@ final class HandoffQueue {
             .appendingPathComponent("Documents/Meeting Notes", isDirectory: true)
     }
 
-    private static var isRecording: Bool { RecorderStatus.load()?.state == "recording" }
+    nonisolated private static var isRecording: Bool { RecorderStatus.load()?.state == "recording" }
+
+    static var builtinEngine: Bool { UserDefaults.standard.string(forKey: engineKey) == engineBuiltin }
+
+    static var whisperBase: URL { supportDir.appendingPathComponent("whisper", isDirectory: true) }
+
+    static var modelDir: URL {
+        let variant = UserDefaults.standard.string(forKey: modelKey) ?? defaultModel
+        return whisperBase.appendingPathComponent("models/argmaxinc/whisperkit-coreml/\(variant)", isDirectory: true)
+    }
 
     // MARK: — Lifecycle
 
@@ -186,8 +206,10 @@ final class HandoffQueue {
     private func step(path: String) async {
         guard let item = items.first(where: { $0.path == path }) else { return }
         switch item.state {
-        case .pending: await submit(item)
-        case .transcribing(let jobID): await poll(item, jobID: jobID)
+        case .pending:
+            if Self.builtinEngine { await transcribeBuiltin(item) } else { await submit(item) }
+        case .transcribing(let jobID):
+            if jobID == Self.builtinJobID { await transcribeBuiltin(item) } else { await poll(item, jobID: jobID) }
         case .notes: await makeNotes(item)
         default: break
         }
@@ -297,6 +319,110 @@ final class HandoffQueue {
         }
         save()
         notify?(checkStatus == 0 ? "Meeting notes saved" : "Meeting notes saved — values not checked", md)
+    }
+
+    // MARK: — Built-in transcriber
+
+    private func transcribeBuiltin(_ item: HandoffItem) async {
+        let fm = FileManager.default
+        guard let binary = Bundle.main.url(forResource: "transcriber", withExtension: nil) else {
+            setError(item.path, "transcriber missing from the app")
+            return
+        }
+        guard fm.fileExists(atPath: Self.modelDir.path) else {
+            setError(item.path, "transcription model not installed")
+            return
+        }
+        guard fm.fileExists(atPath: item.path) else {
+            countFailure(item.path, "recording file not found")
+            return
+        }
+        let dir = Self.notesDir
+        let txt = dir.appendingPathComponent("\(item.stem).txt")
+        do { try fm.createDirectory(at: dir, withIntermediateDirectories: true) } catch {
+            countFailure(item.path, "notes folder: \(error.localizedDescription)")
+            return
+        }
+        var args = [item.path, "--out", txt.path, "--model-dir", Self.modelDir.path,
+                    "--download-base", Self.whisperBase.path,
+                    "--language", UserDefaults.standard.string(forKey: Self.languageKey) ?? Self.defaultLanguage]
+        if let tracks = RecordingMeta.load(forRecording: item.path)?.tracks, fm.fileExists(atPath: tracks) {
+            args += ["--tracks", tracks]
+        }
+        update(item.path) { $0.state = .transcribing(jobID: Self.builtinJobID); $0.lastError = nil }
+        save()
+
+        let (status, message) = await Self.runProcess(binary, args, timeout: Self.transcribeTimeoutSeconds, pauseWhileRecording: true)
+        guard status == 0, fm.fileExists(atPath: txt.path) else {
+            countFailure(item.path, "transcriber exit \(status)\(message.isEmpty ? "" : ": \(message)")")
+            return
+        }
+        update(item.path) { $0.state = .done; $0.lastError = nil }
+        save()
+        notify?("Transcript saved: \(item.title)", txt.path)
+        await runCommand(item, transcript: txt.path)
+    }
+
+    private func runCommand(_ item: HandoffItem, transcript: String) async {
+        let raw = (UserDefaults.standard.string(forKey: Self.commandKey) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !raw.isEmpty else { return }
+        let command = (raw as NSString).expandingTildeInPath
+        guard FileManager.default.fileExists(atPath: command) else {
+            update(item.path) { $0.lastError = "after-transcript command not found" }
+            save()
+            return
+        }
+        let args = [transcript, item.title, item.start, item.path]
+        let direct = FileManager.default.isExecutableFile(atPath: command)
+        let (status, _) = await Self.runProcess(direct ? URL(fileURLWithPath: command) : URL(fileURLWithPath: "/bin/bash"),
+                                                direct ? args : [command] + args,
+                                                timeout: Self.scriptTimeoutSeconds * 3, pauseWhileRecording: false,
+                                                directory: Self.notesDir)
+        guard status != 0 else { return }
+        update(item.path) { $0.lastError = "after-transcript command exit \(status)" }
+        save()
+        notify?("After-transcript command failed: \(item.title)", transcript)
+    }
+
+    private static func runProcess(_ executable: URL, _ args: [String], timeout: TimeInterval,
+                                   pauseWhileRecording: Bool, directory: URL? = nil) async -> (Int32, String) {
+        await withCheckedContinuation { cont in
+            DispatchQueue.global(qos: .utility).async {
+                let p = Process()
+                p.executableURL = executable
+                p.arguments = args
+                p.currentDirectoryURL = directory
+                p.qualityOfService = .utility
+                p.standardOutput = FileHandle.nullDevice
+                let errURL = FileManager.default.temporaryDirectory.appendingPathComponent("handoff-\(UUID().uuidString).err")
+                FileManager.default.createFile(atPath: errURL.path, contents: nil)
+                p.standardError = try? FileHandle(forWritingTo: errURL)
+                defer { try? FileManager.default.removeItem(at: errURL) }
+                let done = DispatchSemaphore(value: 0)
+                p.terminationHandler = { _ in done.signal() }
+                do { try p.run() } catch {
+                    cont.resume(returning: (-1, error.localizedDescription))
+                    return
+                }
+                let deadline = Date().addingTimeInterval(timeout)
+                var paused = false
+                while done.wait(timeout: .now() + recordingPollSeconds) == .timedOut {
+                    if pauseWhileRecording {
+                        let recording = isRecording
+                        if recording && !paused { paused = p.suspend() }
+                        if !recording && paused { paused = !p.resume() }
+                    }
+                    if Date() > deadline && !paused {
+                        p.terminate()
+                        cont.resume(returning: (-2, "timed out"))
+                        return
+                    }
+                }
+                let tail = (try? String(contentsOf: errURL, encoding: .utf8)) ?? ""
+                let last = tail.split(separator: "\n").last.map(String.init) ?? ""
+                cont.resume(returning: (p.terminationStatus, last))
+            }
+        }
     }
 
     // MARK: — MeetingTranscriber API

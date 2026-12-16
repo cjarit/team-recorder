@@ -1506,6 +1506,7 @@ private func runStdinProtocol() {
 /// the mic is ducked while the far end is loud, at the measured delay, before mixing.
 /// The original is kept untouched unless the mixed file decodes to the same duration.
 /// Exit 0 = mixed or already single-track, 1 = failed (original unchanged).
+private let kTracksFolder = "Tracks"   // สำรองไฟล์หลาย track ก่อนรวม (v3.0) — แอปไม่ลบเอง
 private let kBleedProbeWindows = 12
 private let kBleedProbeSeconds = 10.0
 private let kBleedMaxLagSeconds = 2.0
@@ -1721,7 +1722,17 @@ func runMixdown(path: String) -> Int32 {
         guard abs(mixedDuration.seconds - srcDuration.seconds) <= 1.0 else {
             throw failure("duration mismatch \(mixedDuration.seconds) vs \(srcDuration.seconds)")
         }
-        _ = try FileManager.default.replaceItemAt(url, withItemAt: tmp)
+        let tracksDir = url.deletingLastPathComponent().appendingPathComponent(kTracksFolder, isDirectory: true)
+        let tracksURL = tracksDir.appendingPathComponent(url.lastPathComponent)
+        try FileManager.default.createDirectory(at: tracksDir, withIntermediateDirectories: true)
+        try? FileManager.default.removeItem(at: tracksURL)
+        try FileManager.default.moveItem(at: url, to: tracksURL)
+        do {
+            try FileManager.default.moveItem(at: tmp, to: url)
+        } catch {
+            try? FileManager.default.moveItem(at: tracksURL, to: url)
+            throw error
+        }
         let meta: [String: Any] = [
             "speechRatio": totalFrames > 0 ? Double(loudFrames) / Double(totalFrames) : 0,
             "durationSec": srcDuration.seconds,
@@ -1729,6 +1740,7 @@ func runMixdown(path: String) -> Int32 {
             "bleedCorr":   Double(bleedCorr),
             "bleedLagMs":  Double(bleedLagSamples) / kSampleRate * 1000,
             "ducked":      duck,
+            "tracks":      tracksURL.path,
         ]
         if let data = try? JSONSerialization.data(withJSONObject: meta) {
             try? data.write(to: URL(fileURLWithPath: path + ".meta.json"), options: .atomic)

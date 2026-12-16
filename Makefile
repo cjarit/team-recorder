@@ -8,7 +8,7 @@ SIGN_ID     ?= Team Recorder Signing
 RELEASE_ZIP  = $(DIST_DIR)/TeamRecorderBar-v$(VERSION).zip
 RELEASE_DMG  = $(DIST_DIR)/TeamRecorderBar-v$(VERSION).dmg
 
-.PHONY: run test setup build-recorder doctor permissions stop index watcher-pyz menu-bar menu-bar-install release dmg icon reset-setup uninstall clean-reinstall cert cert-check
+.PHONY: run test setup build-recorder build-transcriber doctor permissions stop index watcher-pyz menu-bar menu-bar-install release dmg icon reset-setup uninstall clean-reinstall cert cert-check
 
 run:
 	$(PYTHON) teams_recorder_v2.py
@@ -47,6 +47,10 @@ build-recorder: cert-check
 	    recorder/recorder
 	@echo "  ✓  recorder ($$(uname -m)) — done"
 
+build-transcriber:
+	cd transcriber && swift build -c release
+	@echo "  ✓  transcriber ($$(uname -m)) — done"
+
 watcher-pyz:
 	@echo "  ⏳  Building watcher.pyz..."
 	@rm -rf /tmp/watcher-pyz-build
@@ -59,7 +63,7 @@ watcher-pyz:
 	@rm -rf /tmp/watcher-pyz-build
 	@echo "  ✓  watcher.pyz ($$(du -sh watcher.pyz | cut -f1))"
 
-menu-bar: cert-check icon watcher-pyz
+menu-bar: cert-check icon watcher-pyz build-transcriber
 	@echo "  ⏳  Building TeamRecorderBar... (ครั้งแรกอาจใช้เวลา ~1 นาที)"
 	@echo "     กำลัง compile Swift app..."
 	@cd menu-bar && swift build -c release
@@ -77,9 +81,11 @@ menu-bar: cert-check icon watcher-pyz
 	@cp .env.example "$(MENU_BAR_APP)/Contents/Resources/"
 	@cp plan/poc-transcription/make-mom.sh plan/poc-transcription/check-values.sh \
 	       "$(MENU_BAR_APP)/Contents/Resources/"
+	@cp transcriber/.build/release/transcriber "$(MENU_BAR_APP)/Contents/Resources/"
 	@codesign -s "$(SIGN_ID)" --force \
 	    --entitlements recorder/entitlements.plist \
 	    "$(MENU_BAR_APP)/Contents/Resources/recorder"
+	@codesign -s "$(SIGN_ID)" --force "$(MENU_BAR_APP)/Contents/Resources/transcriber"
 	@codesign -s "$(SIGN_ID)" --force "$(MENU_BAR_APP)"
 	@echo "  ✓  TeamRecorderBar.app ($$(uname -m), signed: $(SIGN_ID)) → $(MENU_BAR_APP)"
 

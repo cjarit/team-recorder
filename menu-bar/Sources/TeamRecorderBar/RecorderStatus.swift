@@ -72,6 +72,7 @@ struct RecordingMeta: Codable {
     var speechRatio: Double
     var durationSec: Double
     var mixedAt: String
+    var tracks: String?
 
     static func load(forRecording path: String) -> RecordingMeta? {
         guard let data = try? Data(contentsOf: URL(fileURLWithPath: path + ".meta.json")) else { return nil }

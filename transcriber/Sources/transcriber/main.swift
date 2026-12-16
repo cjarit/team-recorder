@@ -1,19 +1,14 @@
 import Foundation
 import WhisperKit
 
-struct Segment {
-    var start: Double
-    var end: Double
-    var text: String
-}
-
 struct Options {
     var audio = ""
     var out = ""
     var modelDir = ""
     var downloadBase = ""
+    var tracks = ""
     var language: String? = "th"
-    var vadChunking = false
+    var speakers = true
 }
 
 func fail(_ message: String, code: Int32 = 1) -> Never {
@@ -38,7 +33,8 @@ func parseArguments() -> Options {
         case "--out": options.out = value()
         case "--model-dir": options.modelDir = value()
         case "--download-base": options.downloadBase = value()
-        case "--vad-chunking": options.vadChunking = true
+        case "--tracks": options.tracks = value()
+        case "--no-speakers": options.speakers = false
         case "--language":
             let code = value()
             options.language = code == "auto" ? nil : code
@@ -48,7 +44,7 @@ func parseArguments() -> Options {
         }
     }
     if options.audio.isEmpty || options.out.isEmpty || options.modelDir.isEmpty {
-        fail("usage: transcriber <audio> --out <txt> --model-dir <dir> [--download-base <dir>] [--language th|auto] [--vad-chunking]", code: 2)
+        fail("usage: transcriber <audio> --out <txt> --model-dir <dir> [--download-base <dir>] [--tracks <two-track audio>] [--language th|auto] [--no-speakers]", code: 2)
     }
     return options
 }
@@ -69,20 +65,44 @@ func filtered(_ results: [TranscriptionResult]) -> [Segment] {
     return segments
 }
 
-func stamp(_ seconds: Double) -> String {
-    let total = Int(seconds)
-    let h = total / 3600, m = (total % 3600) / 60, s = total % 60
-    return h > 0 ? String(format: "[%d:%02d:%02d]", h, m, s) : String(format: "[%02d:%02d]", m, s)
+func write(_ segments: [Segment], to path: String) {
+    do {
+        try render(segments).write(toFile: path, atomically: true, encoding: .utf8)
+    } catch {
+        fail("cannot write \(path): \(error.localizedDescription)", code: 6)
+    }
+}
+
+func separateSpeakers(_ segments: [Segment], options: Options) async throws -> [Segment] {
+    let audio = URL(fileURLWithPath: options.audio)
+    let tracks = options.tracks.isEmpty ? nil : URL(fileURLWithPath: options.tracks)
+    let twoTrack: Bool
+    if let tracks {
+        twoTrack = await audioTrackCount(tracks) >= 2
+    } else {
+        twoTrack = false
+    }
+    let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("transcriber-\(UUID().uuidString).wav")
+    defer { try? FileManager.default.removeItem(at: scratch) }
+
+    if twoTrack, let tracks {
+        let app = try await readTrack(tracks, index: 0, wav: scratch)
+        let mic = try await readTrack(tracks, index: 1, wav: nil)
+        let turns = try await diarize(scratch)
+        return merge(label(segments, turns: turns, mic: mic, app: app))
+    }
+    _ = try await readTrack(audio, index: 0, wav: scratch)
+    let turns = try await diarize(scratch)
+    return merge(label(segments, turns: turns, mic: nil, app: nil))
 }
 
 let options = parseArguments()
 let started = Date()
 
 let modelURL = URL(fileURLWithPath: options.modelDir)
-let variant = modelURL.lastPathComponent
 let base = options.downloadBase.isEmpty ? modelURL.deletingLastPathComponent() : URL(fileURLWithPath: options.downloadBase)
 let config = WhisperKitConfig(
-    model: variant,
+    model: modelURL.lastPathComponent,
     downloadBase: base,
     modelFolder: modelURL.path(percentEncoded: false),
     verbose: false,
@@ -101,31 +121,32 @@ say(String(format: "LOADED %.1f", loaded.timeIntervalSince(started)))
 let decoding = DecodingOptions(
     language: options.language,
     detectLanguage: options.language == nil,
-    wordTimestamps: false,
-    chunkingStrategy: options.vadChunking ? .vad : nil
+    wordTimestamps: false
 )
 
-var lastWindow = -1
 let results: [TranscriptionResult]
 do {
     results = try await pipe.transcribe(audioPath: options.audio, decodeOptions: decoding) { progress in
-        if progress.windowId != lastWindow {
-            lastWindow = progress.windowId
-            say("WINDOW \(progress.windowId)")
-        }
+        say("WINDOW \(progress.windowId)")
         return nil
     }
 } catch {
     fail("transcription failed: \(error.localizedDescription)", code: 4)
 }
 
-let segments = filtered(results)
+var segments = filtered(results)
 if segments.isEmpty { fail("empty transcript", code: 5) }
+write(segments, to: options.out)
+let transcribed = Date()
+say(String(format: "TRANSCRIBED segments=%d seconds=%.1f", segments.count, transcribed.timeIntervalSince(loaded)))
 
-let text = segments.map { "\(stamp($0.start)) \($0.text)" }.joined(separator: "\n") + "\n"
-do {
-    try text.write(toFile: options.out, atomically: true, encoding: .utf8)
-} catch {
-    fail("cannot write \(options.out): \(error.localizedDescription)", code: 6)
+if options.speakers {
+    do {
+        segments = try await separateSpeakers(segments, options: options)
+        write(segments, to: options.out)
+        say(String(format: "SPEAKERS lines=%d seconds=%.1f", segments.count, Date().timeIntervalSince(transcribed)))
+    } catch {
+        say("WARNING speakers_failed \(error)")
+    }
 }
-say(String(format: "DONE segments=%d transcribe=%.1f total=%.1f", segments.count, Date().timeIntervalSince(loaded), Date().timeIntervalSince(started)))
+say(String(format: "DONE total=%.1f", Date().timeIntervalSince(started)))
