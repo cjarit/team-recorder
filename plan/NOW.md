@@ -14,7 +14,7 @@
 - Waiting on the owner (morning 2026-12-16):
   - Round-2 listen-check page answered and applied; KB triage page answered (rulings applied to the page JSON).
   - Settled 16 Dec in chat: K-7 = skill version difference; DEC-2 = use the MoM as is; Duet may read restricted content with a warning first (rule change drafted in the work folder `duet-rule-draft-2026-12-16.md`, not written to the vault or global CLAUDE.md yet).
-  - iPhone Duo KB edits staged (4 notes) in the work folder `kb-staging-iphone-duo/`, before/after in `00 ก่อน-หลัง.md`; owner answered the draft questions 16 Dec. Write waits on the owner's OK of the staged text and the listen check of folders 01 and 03. One daily status-line sample still to draft.
+  - iPhone Duo KB edits written 16 Dec after the owner's OK (KB commit 809faae, 4 notes + hub; no onboarding impact). Listen check folder 01 applied (5 spots open in its `.nlm-open.txt`); folder 03 still to do — only the reported value 548 depends on it. One daily status-line sample still to draft.
   - Listen-check material for the 10 MoMs copied into one folder: work folder `listen-check/` (how-to in `00 วิธีทำ.txt`; answers go in the files beside each question).
   - MeetingTranscriber's "Permission Problem" notification on every launch: grant, silence, or accept.
   - Push: every commit since 2026-12-16 00:00 is unpushed (`git log origin/main..`); some plan/lesson lines name team terms and one product — public repo, owner to say keep, reword before push, or leave.
