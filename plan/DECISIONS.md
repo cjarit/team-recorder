@@ -239,3 +239,11 @@ Owner, after T1, then clarified: tune Whisper and the transcriber app as far as 
 - **Rule change (owner):** MoM of restricted meetings also goes to Duet. Exception written in the vault's root `CLAUDE.md`; it covers the MoM file only.
 - **Safeguards kept:** one vault commit per ingest run + a summary; unclear names/dates/numbers marked unverified; the classification line stays in the MoM for the ingest.
 - **Full spec, risks, gates:** `plan/automation-spec.md` (v3). PoC file and pass bar: `~/Documents/MeetingTranscriber PoC/plan/transcription-poc-plan.md` (outside the repo: meeting content).
+
+## 2026-12-16 — Transcription moves into Team Recorder (supersedes "engine via API" as the end state)
+- **Decision (owner):** "อยากได้ ค เพิ่มความสามารถ team recorder ของแอปฉันเอง และเป็น roadmap ที่ตั้งใจไว้แต่แรกแล้วด้วย" — Team Recorder gets its own on-device transcription; the separate MeetingTranscriber app stops being a dependency.
+- **Still true from 2026-12-14:** not a fork. We add the same open-source building blocks their app uses (read from their `app/MeetingTranscriber/Package.swift`, 2026-12-16): WhisperKit (transcription), FluidAudio (speaker separation); their own code is MIT and may be copied in parts with attribution.
+- **Until it ships:** the Phase 1 hand-off (their app via its local API) stays the working path; the G1–G5 gate still runs on it and gives the baseline the new engine must match.
+- **Not expected:** better Thai accuracy by itself — the 2026-12-15 PoC found the transcriber model is the limit, and the same model family is used. The gain is one app, our own control, no dependency on their releases.
+- **Plan:** `plan/v3.0-transcription-plan.md` (draft, owner's go needed before the PoC starts).
+- **Record of "intended from the start":** no earlier written roadmap entry was found (searched: `grep -rli roadmap plan project-context README.md` → only `project-context/repo-structure.md`, an archive pointer; `requirements-public-release.md:266` lists transcription as out of scope for the v1 public release). This entry is now the record.
