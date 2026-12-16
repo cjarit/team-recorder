@@ -88,3 +88,4 @@ slide-assets/
 *.p12
 *.pem
 *.key
+transcriber/.build/
