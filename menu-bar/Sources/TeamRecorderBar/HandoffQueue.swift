@@ -140,6 +140,26 @@ final class HandoffQueue {
         NSLog("[TeamRecorderBar] handoff: queued %@", URL(fileURLWithPath: path).lastPathComponent)
     }
 
+    func enqueueFile(_ url: URL) {
+        guard Self.enabled, !items.contains(where: { $0.path == url.path }) else { return }
+        let created = (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? Date()
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.dateFormat = "yyyy-MM-dd HH:mm"
+        let now = Date()
+        items.append(HandoffItem(path: url.path, title: url.deletingPathExtension().lastPathComponent,
+                                 start: format.string(from: created), state: .pending,
+                                 attempts: 0, lastError: nil, addedAt: now, updatedAt: now))
+        save()
+        tick()
+    }
+
+    static func installedModels() -> [String] {
+        let dir = whisperBase.appendingPathComponent("models/argmaxinc/whisperkit-coreml", isDirectory: true)
+        return ((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? [])
+            .filter { !$0.hasPrefix(".") }.sorted()
+    }
+
     static func parseName(_ path: String) -> (title: String, start: String)? {
         var base = URL(fileURLWithPath: path).lastPathComponent
         if base.hasSuffix(".m4a") { base = String(base.dropLast(4)) }
@@ -325,7 +345,8 @@ final class HandoffQueue {
 
     private func transcribeBuiltin(_ item: HandoffItem) async {
         let fm = FileManager.default
-        guard let binary = Bundle.main.url(forResource: "transcriber", withExtension: nil) else {
+        let override = UserDefaults.standard.string(forKey: "transcriberBinary").map { URL(fileURLWithPath: $0) }
+        guard let binary = override ?? Bundle.main.url(forResource: "transcriber", withExtension: nil) else {
             setError(item.path, "transcriber missing from the app")
             return
         }
@@ -516,7 +537,7 @@ final class HandoffQueue {
         save()
         NSLog("[TeamRecorderBar] handoff: %@", message)
         if let item = items.first(where: { $0.path == path }), item.state == .failed {
-            notify?("Meeting notes failed: \(item.title) — \(message)", path)
+            notify?("\(Self.builtinEngine ? "Transcript" : "Meeting notes") failed: \(item.title) — \(message)", path)
         }
     }
 

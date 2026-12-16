@@ -82,6 +82,7 @@ menu-bar: cert-check icon watcher-pyz build-transcriber
 	@cp plan/poc-transcription/make-mom.sh plan/poc-transcription/check-values.sh \
 	       "$(MENU_BAR_APP)/Contents/Resources/"
 	@cp transcriber/.build/release/transcriber "$(MENU_BAR_APP)/Contents/Resources/"
+	@cp THIRD-PARTY-NOTICES.md "$(MENU_BAR_APP)/Contents/Resources/"
 	@codesign -s "$(SIGN_ID)" --force \
 	    --entitlements recorder/entitlements.plist \
 	    "$(MENU_BAR_APP)/Contents/Resources/recorder"

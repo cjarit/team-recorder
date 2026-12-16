@@ -3,9 +3,10 @@ import CoreAudio
 import EventKit
 import ServiceManagement
 import SwiftUI
+import UniformTypeIdentifiers
 
 enum SettingsTab: String, CaseIterable {
-    case status, general, calendars, permissions
+    case status, general, transcription, calendars, permissions
 }
 
 enum UpdateCheckState: Equatable {
@@ -349,6 +350,9 @@ private struct SettingsRootView: View {
             GeneralTab(model: model)
                 .tabItem { Label("General", systemImage: "gearshape") }
                 .tag(SettingsTab.general)
+            TranscriptionTab()
+                .tabItem { Label("Transcription", systemImage: "text.quote") }
+                .tag(SettingsTab.transcription)
             CalendarsTab(model: model, navigator: navigator)
                 .tabItem { Label("Calendars", systemImage: "calendar") }
                 .tag(SettingsTab.calendars)
@@ -538,7 +542,6 @@ private struct StatusTab: View {
 private struct GeneralTab: View {
     @ObservedObject var model: SettingsModel
     @AppStorage("notifyOnSave") private var notifyOnSave = true
-    @AppStorage(HandoffQueue.enabledKey) private var makeMeetingNotes = false
 
     var body: some View {
         Form {
@@ -586,15 +589,109 @@ private struct GeneralTab: View {
                     if model.isRecording { Text("Change after the current recording") }
                 }
             }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+private struct TranscriptionTab: View {
+    @AppStorage(HandoffQueue.enabledKey) private var enabled = false
+    @AppStorage(HandoffQueue.engineKey) private var engine = ""
+    @AppStorage(HandoffQueue.modelKey) private var model = HandoffQueue.defaultModel
+    @AppStorage(HandoffQueue.languageKey) private var language = HandoffQueue.defaultLanguage
+    @AppStorage(HandoffQueue.commandKey) private var command = ""
+    @State private var models: [String] = []
+
+    private var builtin: Bool { engine == HandoffQueue.engineBuiltin }
+
+    var body: some View {
+        Form {
             Section {
-                Toggle("Make meeting notes", isOn: $makeMeetingNotes)
-            } header: {
-                Text("Meeting notes")
+                Toggle("Transcribe recordings", isOn: $enabled)
+                Picker("Engine", selection: $engine) {
+                    Text("Built in").tag(HandoffQueue.engineBuiltin)
+                    Text("MeetingTranscriber app").tag("")
+                }
+                .disabled(!enabled)
             } footer: {
-                Text("After each recording of 3 minutes or more, MeetingTranscriber transcribes it on this Mac and Claude writes Thai notes to Documents › Meeting Notes. Needs MeetingTranscriber and the Claude CLI.")
+                Text(builtin
+                     ? "After each recording of 3 minutes or more, Team Recorder writes a transcript with speakers to Documents › Meeting Notes. Everything runs on this Mac."
+                     : "After each recording of 3 minutes or more, MeetingTranscriber transcribes it on this Mac and Claude writes Thai notes to Documents › Meeting Notes. Needs MeetingTranscriber and the Claude CLI.")
+            }
+            if builtin {
+                Section {
+                    Picker("Model", selection: $model) {
+                        ForEach(models, id: \.self) { Text(Self.modelLabel($0)).tag($0) }
+                        if !models.contains(model) { Text("Not installed").tag(model) }
+                    }
+                    Picker("Language", selection: $language) {
+                        Text("Thai").tag("th")
+                        Text("English").tag("en")
+                        Text("Detect automatically").tag("auto")
+                    }
+                } header: {
+                    Text("Model")
+                } footer: {
+                    Text(models.isEmpty
+                         ? "No model found in Application Support › Team Recorder › whisper."
+                         : "The larger model is the tested default. Turbo is about 10% faster.")
+                }
+                Section {
+                    LabeledContent("Run") {
+                        HStack {
+                            Text(command.isEmpty ? "Nothing" : command)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                                .foregroundStyle(.secondary)
+                            Button("Choose…") { chooseCommand() }
+                            if !command.isEmpty { Button("Clear") { command = "" } }
+                        }
+                    }
+                } header: {
+                    Text("After a transcript is saved")
+                } footer: {
+                    Text("The script receives the transcript file, meeting title, start time and audio file. Use it to write notes with any AI on this Mac.")
+                }
+                Section {
+                    Button("Transcribe a File…") { chooseFile() }
+                        .disabled(!enabled)
+                } footer: {
+                    Text("Adds an audio file to the queue. The transcript goes to Documents › Meeting Notes.")
+                }
             }
         }
         .formStyle(.grouped)
+        .onAppear { models = HandoffQueue.installedModels() }
+    }
+
+    private static func modelLabel(_ variant: String) -> String {
+        switch variant {
+        case HandoffQueue.defaultModel: return "Large v3"
+        case HandoffQueue.defaultModel + "_turbo": return "Large v3 Turbo"
+        default: return variant
+        }
+    }
+
+    private func chooseCommand() {
+        NSApp.activate(ignoringOtherApps: true)
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.prompt = "Choose"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        command = url.path
+    }
+
+    private func chooseFile() {
+        NSApp.activate(ignoringOtherApps: true)
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = true
+        panel.allowedContentTypes = [.audio, .movie]
+        panel.prompt = "Transcribe"
+        guard panel.runModal() == .OK else { return }
+        for url in panel.urls { HandoffQueue.shared.enqueueFile(url) }
     }
 }
 

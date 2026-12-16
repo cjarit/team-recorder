@@ -207,7 +207,7 @@ struct PopoverView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Image(systemName: "clock").foregroundStyle(.secondary).frame(width: 16)
-                    Text(notes.activeCount == 1 ? "Notes waiting for 1 meeting" : "Notes waiting for \(notes.activeCount) meetings")
+                    Text("\(HandoffQueue.builtinEngine ? "Transcript" : "Notes") waiting for \(notes.activeCount) \(notes.activeCount == 1 ? "meeting" : "meetings")")
                 }
                 if let note = notes.activeNote {
                     Text(note)
@@ -223,7 +223,7 @@ struct PopoverView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange).frame(width: 16)
-                    Text("Notes failed: \(item.title)").lineLimit(1).truncationMode(.middle)
+                    Text("\(HandoffQueue.builtinEngine ? "Transcript" : "Notes") failed: \(item.title)").lineLimit(1).truncationMode(.middle)
                     Spacer()
                     Button("Retry") { actions.retryNotes(item.path) }
                         .controlSize(.small)
