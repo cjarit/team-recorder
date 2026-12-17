@@ -99,7 +99,7 @@ Popover มี 4 สถานะ:
 | **Paused** | "Meetings won't be recorded." | **Start Watching** |
 | **Error** | สาเหตุของ error (หรือ "Recorder Stopped Responding" เมื่อสถานะค้าง) | **Recover Recorder…** |
 
-ด้านล่างของ Popover: **Last Recording** (คลิกเพื่อเปิดไฟล์ล่าสุดใน Finder), แถวสถานะ **Permissions** ทั้ง 3 (คลิก **Allow…** เพื่อไปให้สิทธิ์), **Open Recordings Folder**, **Open Team Recorder…**, **Quit Team Recorder**
+ด้านล่างของ Popover: **Last Recording** (คลิกเพื่อเปิดไฟล์ล่าสุดใน Finder), แถวสถานะ **Permissions** ทั้ง 3 (คลิก **Allow…** เพื่อไปให้สิทธิ์), **Open Recordings Folder**, **Settings…**, **Quit Team Recorder**
 
 ถ้าแถบ **My mic** ขึ้น "off" แปลว่าปิด *Record my voice* ไว้ใน General (ดูด้านล่าง) และถ้าไมค์ไม่ถูกบันทึกต่อเนื่อง 60 วินาทีระหว่างอัด จะมี notification แจ้ง
 
@@ -107,13 +107,13 @@ Popover มี 4 สถานะ:
 
 | รายการ | ทำอะไร |
 |--------|---------|
-| Open Team Recorder… | เปิดหน้าต่างหลัก (ดูด้านล่าง) |
+| Settings… | เปิดหน้าต่างหลัก (ดูด้านล่าง) |
 | Pause Watching / Start Watching | หยุด/เริ่ม watcher (ระหว่าง Pause จะไม่อัด meeting) |
 | Setup Guide… | เปิดหน้าต่าง setup step-by-step อีกครั้ง |
 | Uninstall Team Recorder… | ถอนการติดตั้ง (ดูหัวข้อ Uninstall) |
 | Quit | ปิดแอป |
 
-### หน้าต่าง Team Recorder (Open Team Recorder…)
+### หน้าต่าง Team Recorder (Settings…)
 
 | Tab | มีอะไร |
 |-----|--------|
@@ -140,7 +140,7 @@ Screen Recording ต้อง relaunch แอปหลังเปิดสิ�
 ## Output
 
 ไฟล์บันทึกจะอยู่ที่ `~/Documents/Teams Recording/`<br>
-(แก้ได้จาก Open Team Recorder… → General → Recordings folder → Change…)
+(แก้ได้จาก Settings… → Recording → Recordings folder → Change…)
 
 ชื่อไฟล์ตัวอย่าง:
 ```
@@ -164,7 +164,7 @@ Teams Call (Short) - 09-15_21-05-2026.m4a   ← call < 3 นาที
 
 ## Configuration
 
-> **สำหรับผู้ใช้ทั่วไป:** แก้โฟลเดอร์บันทึก ไมค์ และ Record my voice ได้จาก Open Team Recorder… → General ไม่ต้องแก้ไฟล์โดยตรง
+> **สำหรับผู้ใช้ทั่วไป:** แก้โฟลเดอร์บันทึก ไมค์ และ Record my voice ได้จาก Settings… → Recording ไม่ต้องแก้ไฟล์โดยตรง
 
 ไฟล์ config (`~/Library/Application Support/Team Recorder/.env`) สร้างอัตโนมัติตอน setup
 
@@ -263,7 +263,7 @@ make uninstall
 | อัปเกรดจาก 1.2.x แล้ว Screen Recording ยังติ๊กอยู่แต่ไม่อัด | แถว TeamRecorderBar เดิมใช้ไม่ได้แล้ว: System Settings → Privacy & Security → Screen Recording → เลือกแถว TeamRecorderBar → กด **−** → กด **+** เลือก `/Applications/TeamRecorderBar.app` → เปิดสวิตช์ → Relaunch App (ทำครั้งเดียว) |
 | Setup Guide ไม่ขึ้น | คลิกขวาที่ menu bar icon → Setup Guide… |
 | ไฟล์หายไปจากโฟลเดอร์บันทึก | เช็คโฟลเดอร์ย่อย `Empty/` — ไฟล์ยาว ≥ 3 นาทีที่ไม่มีเสียงพูดจะถูกย้ายไปที่นั่น (ไม่ลบ) ลากกลับออกมาได้ |
-| แถบ My mic ใน Popover ขึ้น "off" | ปิด Record my voice ไว้: Open Team Recorder… → General → เปิดสวิตช์ Record my voice |
+| แถบ My mic ใน Popover ขึ้น "off" | ปิด Record my voice ไว้: Settings… → Recording → เปิดสวิตช์ Record my voice |
 | ชื่อไฟล์เป็น "Teams Meeting" | Team Recorder ยังไม่ได้รับสิทธิ์ Calendar → เปิด Setup Guide… แล้วให้สิทธิ์ Calendar / Full Access. ถ้าองค์กรบล็อกการ sync/publish calendar (ไม่มีสิทธิ์ Calendar ให้ตั้งค่า) — เช็คว่า Screen Recording permission เปิดอยู่ และหน้าต่าง Teams meeting ไม่ได้ minimize ตอนอัด (ระบบจะลองอ่านชื่อจากหน้าจอแทน) |
 | icon แดงค้าง / Stop แล้วนิ่ง | คลิกซ้ายที่ menu bar icon → Recover Recorder… แล้วเริ่ม watcher ใหม่ |
 | macOS แจ้งเตือน "ไม่รู้จักผู้พัฒนา" หรือ "TeamRecorderBar was blocked" | System Settings → Privacy & Security → Open Anyway |

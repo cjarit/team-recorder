@@ -19,7 +19,7 @@
 
 1. **Quit TeamRecorderBar first** (right-click the menu bar icon → Quit) — don't replace the app while it's running
 2. Follow Step 1 above; when Finder asks to replace the existing app, confirm
-3. Reopen the app. There is no in-place auto-update — download the new release and replace the `.app`. To see whether a newer version exists: **Open Team Recorder… → Status → Check for Updates** (it opens the release page; it never installs anything)
+3. Reopen the app. There is no in-place auto-update — download the new release and replace the `.app`. To see whether a newer version exists: **Settings… → Overview → Details → Check for Updates** (it opens the release page; it never installs anything)
 4. The app tidies up after itself on the first launch of a new version (it stops the old watcher). **Your settings and recordings are kept.**
 
 **Permissions after upgrading:**
@@ -51,9 +51,9 @@ The Setup Guide opens automatically on first launch. Follow the three steps:
 
 **Screen Recording note:** macOS requires a relaunch after granting this permission. The Setup Guide will show a "Relaunch App" button — click it, then reopen the app and proceed.
 
-**Calendar note:** Choose **Full Access** (not Write Only) when prompted. The app writes today's events to a file; the recorder reads it without a second permission prompt. If your organization blocks Calendar entirely (some do — Exchange sync disabled, calendar sharing locked to free/busy only), skip this step: recordings will be named from the Teams call window instead, as long as Screen Recording is granted. You can change this later in **Open Team Recorder… → Permissions**.
+**Calendar note:** Choose **Full Access** (not Write Only) when prompted. The app writes today's events to a file; the recorder reads it without a second permission prompt. If your organization blocks Calendar entirely (some do — Exchange sync disabled, calendar sharing locked to free/busy only), skip this step: recordings will be named from the Teams call window instead, as long as Screen Recording is granted. You can change this later in **Settings… → Overview**.
 
-**Tracked Calendars:** After setup you can choose which calendars are scanned for meeting names. Right-click the menu bar icon → **Open Team Recorder…** → **Calendars** tab, and check or uncheck individual calendars (**Select All** and **Refresh events** are there too). Unchecked calendars are excluded from matching — useful if personal or holiday calendars pollute recording names. Default is all calendars tracked. This is a per-user setting saved locally.
+**Tracked Calendars:** After setup you can choose which calendars are scanned for meeting names. Right-click the menu bar icon → **Settings…** → **Calendars** tab, and check or uncheck individual calendars (**Select All** and **Refresh events** are there too). Unchecked calendars are excluded from matching — useful if personal or holiday calendars pollute recording names. Default is all calendars tracked. This is a per-user setting saved locally.
 
 ### Step 4 — Click Finish
 
@@ -114,7 +114,7 @@ Screen Recording and Microphone are required for full functionality. Calendar is
 ## After Setup
 
 - Your recordings are saved to `~/Documents/Teams Recording/` by default
-- To change the folder: right-click the menu bar icon → **Open Team Recorder…** → **General** → Recordings folder → **Change…**
+- To change the folder: right-click the menu bar icon → **Settings…** → **General** → Recordings folder → **Change…**
 - To enable auto-start on login: same window → **General** → **Launch at Login**
 
 See [daily-use.md](daily-use.md) for the full daily workflow.

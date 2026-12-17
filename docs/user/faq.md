@@ -12,7 +12,7 @@ macOS Gatekeeper blocks apps that aren't from the Mac App Store or an Apple-nota
 
 By default: `~/Documents/Teams Recording/`
 
-To change it: right-click the menu bar icon → **Open Team Recorder…** → **General** → Recordings folder → **Change…**<br>
+To change it: right-click the menu bar icon → **Settings…** → **General** → Recordings folder → **Change…**<br>
 The app restarts the watcher automatically and remembers your choice. (Not available while a recording is in progress.)
 
 Rename and delete files in Finder — the app deliberately has no file manager.
@@ -62,7 +62,7 @@ The only system requirement is **macOS 15 (Sequoia) or later**.
 Try these in order:
 
 1. Right-click the menu bar icon → **Setup Guide…** → go to the Calendar step and grant **Full Access**
-2. If Open Team Recorder… → Permissions shows Calendar as granted, the bridge file may be stale — click **Refresh events** in the Calendars tab, or quit and reopen the app
+2. If Settings… → Overview shows Calendar as granted, the bridge file may be stale — click **Refresh events** in the Calendars tab, or quit and reopen the app
 3. If the meeting had no corresponding calendar event within ±5 minutes of the recording, the app tries reading the title off the Teams call window instead — check Screen Recording is granted, and that the Teams window wasn't minimized during the meeting
 4. If your organization blocks Calendar entirely, see "My organization blocked Calendar sync" above — the screen-reading fallback should still work as long as Screen Recording is granted
 5. If none of the above apply, the fallback name is expected
@@ -121,7 +121,7 @@ Two different things. (1) In versions before 2.0 the two audio tracks slowly dri
 
 **What is "My mic" / "Record my voice"?**
 
-In the popover, **Others** and **My mic** are two live level bars while recording: the people on the call, and your own microphone. In **Open Team Recorder… → General → Audio** you can pick which microphone is used (Auto = the system default) and switch **Record my voice** off to record only the other side (the bar then shows "off").
+In the popover, **Others** and **My mic** are two live level bars while recording: the people on the call, and your own microphone. In **Settings… → Recording → Audio** you can pick which microphone is used (Auto = the system default) and switch **Record my voice** off to record only the other side (the bar then shows "off").
 
 ---
 

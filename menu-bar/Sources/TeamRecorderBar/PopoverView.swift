@@ -65,7 +65,7 @@ struct PopoverView: View {
                 Divider().padding(.vertical, 4)
             }
             MenuRow(action: actions.openFolder) { Text("Open Recordings Folder") }
-            MenuRow(action: actions.openWindow) { Text("Open Team Recorder…") }
+            MenuRow(action: actions.openWindow) { Text("Settings…") }
             MenuRow(action: actions.quit) { Text("Quit Team Recorder") }
         }
         .padding(6)

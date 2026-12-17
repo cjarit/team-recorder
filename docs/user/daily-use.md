@@ -28,7 +28,7 @@ The popover is the daily surface. It shows one of these states:
 | **Paused** | "Meetings won't be recorded." | **Start Watching** |
 | **Error** | The reason, or "Recorder Stopped Responding" when the status is stale | **Recover Recorder…** — clears a stuck state after a crash or stuck stop (the current file may be incomplete) |
 
-Below the state card: **Last Recording** (click to reveal the file in Finder), the three **Permissions** rows (click **Allow…** to fix one), **Open Recordings Folder**, **Open Team Recorder…**, and **Quit Team Recorder**.
+Below the state card: **Last Recording** (click to reveal the file in Finder), the three **Permissions** rows (click **Allow…** to fix one), **Open Recordings Folder**, **Settings…**, and **Quit Team Recorder**.
 
 **Reading the level bars:** if **Others** moves but **My mic** stays flat, your voice is not being captured. "My mic: off" means *Record my voice* is switched off (see General below). "not captured" means the mic is silent or unavailable. If the mic is not captured for 60 seconds during a recording you also get one notification: "Your mic isn't being captured — others' voices are still recorded".
 
@@ -36,20 +36,20 @@ Below the state card: **Last Recording** (click to reveal the file in Finder), t
 
 | Item | What it does |
 |------|--------------|
-| **Open Team Recorder…** | Opens the main window (below) |
+| **Settings…** | Opens the main window (below) |
 | **Pause Watching / Start Watching** | Stop or resume watching for meetings (nothing is recorded while paused) |
 | **Setup Guide…** | Re-run the permission setup if something is wrong |
 | **Uninstall Team Recorder…** | Moves the app to the Trash and stops the watcher; recordings and settings are kept |
 | **Quit** | Quit the app (a watcher the app started stops with it) |
 
-## The main window (Open Team Recorder…)
+## The main window (Settings…)
 
 | Tab | What is in it |
 |-----|---------------|
-| **Status** | Health checks like `make doctor`: watcher running, current state, last error, recorder binary, disk free, the three permissions, last recording (**Show in Finder**), app version. Buttons: **Check for Updates** (opens the release page if a newer version exists; never installs by itself), Pause Watching, Recover Recorder…, Open Setup Guide… |
-| **General** | **Recordings folder** (**Change…**), **Launch at Login** (requires the app in `/Applications/`), **Notify when a recording is saved**. Audio group: **Microphone** (Auto = system default, or pick a device), **Record my voice** (switch off to record system audio only), and the current speakers (read-only) |
+| **Overview** | One status line (Ready, Recording, Paused), free disk space, **Pause Watching / Start Watching**, the three permissions (a button appears only when one is not granted, plus a switch to skip Calendar if your organization blocks it), last recording (**Show in Finder**). **Details** holds the version, technical state, **Check for Updates**, **Recover Recorder…** and **Open Setup Guide…** |
+| **Recording** | **Recordings folder** (**Change…**), **Launch at Login** (requires the app in `/Applications/`), **Notify when a recording is saved**. Audio group: **Microphone** (Auto = system default, or pick a device), **Record my voice** (switch off to record system audio only), and the current speakers (read-only) |
+| **Transcription** | **Transcribe recordings**, which transcriber to use, model and language, an optional script to run after each transcript, and **Transcribe a File…** |
 | **Calendars** | Which calendars are used to name recordings (**Select All**, **Refresh events**) |
-| **Permissions** | Screen Recording / Microphone / Calendar status with buttons to open System Settings, and a switch to skip Calendar if your organization blocks it |
 
 Changing something in Audio restarts the watcher for you. The folder, Microphone and Record my voice controls are locked while a recording is in progress ("Change after the current recording").
 

@@ -6,7 +6,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum SettingsTab: String, CaseIterable {
-    case status, general, transcription, calendars, permissions
+    case overview, recording, transcription, calendars
 }
 
 enum UpdateCheckState: Equatable {
@@ -18,7 +18,7 @@ enum UpdateCheckState: Equatable {
 }
 
 final class SettingsNavigator: ObservableObject {
-    @Published var tab: SettingsTab = .status
+    @Published var tab: SettingsTab = .overview
 }
 
 struct CalendarRow: Identifiable {
@@ -299,30 +299,33 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
 
     private let model = SettingsModel()
     private let navigator = SettingsNavigator()
+    static let width: CGFloat = 600
+    static let height: CGFloat = 520
 
     private init() {
         UserDefaults.standard.register(defaults: ["notifyOnSave": true])
         let win = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 520, height: 480),
-            styleMask: [.titled, .closable, .miniaturizable],
+            contentRect: NSRect(x: 0, y: 0, width: Self.width, height: Self.height),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
         )
-        win.title = "Team Recorder"
+        win.title = "Settings"
         win.isReleasedWhenClosed = false
         let host = NSHostingController(rootView: SettingsRootView(model: model, navigator: navigator))
         host.sizingOptions = []
         win.contentViewController = host
-        win.setContentSize(NSSize(width: 520, height: 480))
+        win.setContentSize(NSSize(width: Self.width, height: Self.height))
+        win.contentMinSize = NSSize(width: Self.width, height: Self.height)
         super.init(window: win)
         win.delegate = self
-        if !win.setFrameAutosaveName("TeamRecorderSettingsWindow") { win.center() }
+        if !win.setFrameAutosaveName("TeamRecorderSettingsWindow4") { win.center() }
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    func show(tab: SettingsTab = .status) {
+    func show(tab: SettingsTab = .overview) {
         guard let win = window else { return }
         navigator.tab = tab
         if !win.isVisible { model.startPolling() }
@@ -344,23 +347,20 @@ private struct SettingsRootView: View {
 
     var body: some View {
         TabView(selection: $navigator.tab) {
-            StatusTab(model: model)
-                .tabItem { Label("Status", systemImage: "waveform") }
-                .tag(SettingsTab.status)
+            OverviewTab(model: model)
+                .tabItem { Label("Overview", systemImage: "waveform") }
+                .tag(SettingsTab.overview)
             GeneralTab(model: model)
-                .tabItem { Label("General", systemImage: "gearshape") }
-                .tag(SettingsTab.general)
+                .tabItem { Label("Recording", systemImage: "record.circle") }
+                .tag(SettingsTab.recording)
             TranscriptionTab()
                 .tabItem { Label("Transcription", systemImage: "text.quote") }
                 .tag(SettingsTab.transcription)
             CalendarsTab(model: model, navigator: navigator)
                 .tabItem { Label("Calendars", systemImage: "calendar") }
                 .tag(SettingsTab.calendars)
-            PermissionsTab(model: model)
-                .tabItem { Label("Permissions", systemImage: "lock.shield") }
-                .tag(SettingsTab.permissions)
         }
-        .frame(minWidth: 520, minHeight: 480)
+        .frame(minWidth: SettingsWindowController.width, minHeight: SettingsWindowController.height)
     }
 }
 
@@ -394,33 +394,51 @@ private struct StatusDot: View {
     }
 }
 
-private struct StatusTab: View {
+private struct OverviewTab: View {
     @ObservedObject var model: SettingsModel
+    @State private var showDetails = false
 
     var body: some View {
         Form {
-            Section("Recorder") {
-                LabeledContent("Watcher") { watcherText }
-                LabeledContent("State") { Text(stateText).multilineTextAlignment(.trailing) }
+            Section {
+                LabeledContent("Status") { summary }
                 if let err = model.status?.lastError, !err.isEmpty {
                     LabeledContent("Last error") {
                         Text(err).foregroundStyle(.red).multilineTextAlignment(.trailing)
                     }
                 }
-                LabeledContent("Recorder binary") { binaryText }
-                LabeledContent("Disk free") { diskText }
-                LabeledContent("Version") { Text(model.appVersion) }
+                LabeledContent("Free space") { diskText }
+                Button(model.watcherRunning ? "Pause Watching" : "Start Watching") { model.toggleWatcher() }
             }
-            Section("Permissions") {
-                LabeledContent("Screen Recording") {
-                    StatusDot(text: statusText(model.screen), color: statusColor(model.screen))
+            Section {
+                permissionRow("Screen Recording", model.screen, pane: "Privacy_ScreenCapture") {
+                    Button("Request Access") {
+                        PermissionChecker.requestScreenRecording()
+                        model.refresh()
+                    }
                 }
-                LabeledContent("Microphone") {
-                    StatusDot(text: statusText(model.mic), color: statusColor(model.mic))
+                permissionRow("Microphone", model.mic, pane: "Privacy_Microphone") {
+                    if model.mic == .undetermined {
+                        Button("Allow…") { PermissionChecker.requestMicrophone { _ in model.refresh() } }
+                    }
                 }
-                LabeledContent("Calendar") {
-                    StatusDot(text: statusText(model.calendar), color: statusColor(model.calendar))
+                permissionRow("Calendar", model.calendar, pane: "Privacy_Calendars") {
+                    if model.calendar == .undetermined {
+                        Button("Allow…") { PermissionChecker.requestCalendar { _ in model.refresh() } }
+                    }
                 }
+                if model.calendar != .granted {
+                    Toggle("Skip — my organisation blocks calendar", isOn: Binding(
+                        get: { PermissionChecker.calendarSkipped },
+                        set: {
+                            PermissionChecker.calendarSkipped = $0
+                            model.refresh()
+                        }))
+                }
+            } header: {
+                Text("Permissions")
+            } footer: {
+                if model.screen != .granted { Text("Changing Screen Recording requires relaunching Team Recorder.") }
             }
             Section("Last recording") {
                 LabeledContent("Name") { Text(lastName).multilineTextAlignment(.trailing) }
@@ -430,25 +448,57 @@ private struct StatusTab: View {
             }
             if model.isRecording {
                 Section("Live levels") {
-                    levelRow("System audio", db: model.levels?.sysRms)
-                    levelRow("Microphone", db: model.levels?.micRms, off: model.levels?.micEnabled == false)
+                    levelRow("Others", db: model.levels?.sysRms)
+                    levelRow("My mic", db: model.levels?.micRms, off: model.levels?.micEnabled == false)
                 }
             }
-            Section("Actions") {
-                Button(model.watcherRunning ? "Pause Watching" : "Start Watcher") { model.toggleWatcher() }
-                Button("Recover Recorder…") { model.recover() }
-                Button("Open Setup Guide…") { SetupWindowController.shared.show() }
-            }
-            Section("Updates") {
-                HStack {
-                    Button("Check for Updates") { model.checkForUpdates() }
-                        .disabled(model.update == .checking)
-                    Spacer()
-                    updateText
+            Section {
+                DisclosureGroup("Details", isExpanded: $showDetails) {
+                    LabeledContent("Version") { Text(model.appVersion) }
+                    LabeledContent("Watcher") { watcherText }
+                    LabeledContent("State") { Text(stateText).multilineTextAlignment(.trailing) }
+                    LabeledContent("Recorder") { binaryText }
+                    HStack {
+                        Button("Check for Updates") { model.checkForUpdates() }
+                            .disabled(model.update == .checking)
+                        Spacer()
+                        updateText
+                    }
+                    Button("Recover Recorder…") { model.recover() }
+                    Button("Open Setup Guide…") { SetupWindowController.shared.show() }
                 }
             }
         }
         .formStyle(.grouped)
+    }
+
+    private var summary: some View {
+        Group {
+            if let err = model.launchError, !model.watcherRunning {
+                Text(err).foregroundStyle(.red).multilineTextAlignment(.trailing)
+            } else if !model.watcherRunning {
+                StatusDot(text: "Paused", color: .secondary)
+            } else if model.isRecording {
+                StatusDot(text: model.status?.meetingName.flatMap { $0.isEmpty ? nil : "Recording — \($0)" } ?? "Recording", color: .red)
+            } else if model.status?.state == "waiting" {
+                StatusDot(text: "Ready — waiting for a meeting", color: .green)
+            } else {
+                StatusDot(text: model.status?.state.capitalized ?? "Starting…", color: .orange)
+            }
+        }
+    }
+
+    private func permissionRow<Extra: View>(_ title: String, _ status: PermissionStatus, pane: String,
+                                            @ViewBuilder extra: () -> Extra) -> some View {
+        LabeledContent(title) {
+            HStack {
+                StatusDot(text: statusText(status), color: statusColor(status))
+                if status != .granted {
+                    extra()
+                    Button("Open System Settings…") { PermissionChecker.openPane(pane) }
+                }
+            }
+        }
     }
 
     private var watcherText: some View {
@@ -608,8 +658,8 @@ private struct TranscriptionTab: View {
         Form {
             Section {
                 Toggle("Transcribe recordings", isOn: $enabled)
-                Picker("Engine", selection: $engine) {
-                    Text("Built in").tag(HandoffQueue.engineBuiltin)
+                Picker("Transcribe with", selection: $engine) {
+                    Text("This app").tag(HandoffQueue.engineBuiltin)
                     Text("MeetingTranscriber app").tag("")
                 }
                 .disabled(!enabled)
@@ -634,12 +684,12 @@ private struct TranscriptionTab: View {
                 } footer: {
                     Text(models.isEmpty
                          ? "No model found in Application Support › Team Recorder › whisper."
-                         : "The larger model is the tested default. Turbo is about 10% faster.")
+                         : "Large v3 is the tested default. Turbo is about 10% faster.")
                 }
                 Section {
-                    LabeledContent("Run") {
+                    LabeledContent("Run a script") {
                         HStack {
-                            Text(command.isEmpty ? "Nothing" : command)
+                            Text(command.isEmpty ? "None" : URL(fileURLWithPath: command).lastPathComponent)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                                 .foregroundStyle(.secondary)
@@ -650,7 +700,7 @@ private struct TranscriptionTab: View {
                 } header: {
                     Text("After a transcript is saved")
                 } footer: {
-                    Text("The script receives the transcript file, meeting title, start time and audio file. Use it to write notes with any AI on this Mac.")
+                    Text("Optional. The script gets the transcript, meeting title, start time and audio file, for example to write meeting notes with an AI on this Mac.")
                 }
                 Section {
                     Button("Transcribe a File…") { chooseFile() }
@@ -727,65 +777,10 @@ private struct CalendarsTab: View {
                     Text(model.calendar == .skipped
                          ? "Calendar access is skipped, so recordings are named \"Teams Meeting\"."
                          : "Calendar access is needed to name recordings after your meetings.")
-                    Button("Go to Permissions") { navigator.tab = .permissions }
+                    Button("Go to Permissions") { navigator.tab = .overview }
                 }
             }
         }
         .formStyle(.grouped)
-    }
-}
-
-private struct PermissionsTab: View {
-    @ObservedObject var model: SettingsModel
-
-    var body: some View {
-        Form {
-            Section {
-                row("Screen Recording", model.screen, pane: "Privacy_ScreenCapture") {
-                    if model.screen != .granted {
-                        Button("Request Access") {
-                            PermissionChecker.requestScreenRecording()
-                            model.refresh()
-                        }
-                    }
-                }
-            } footer: {
-                Text("Changing this requires relaunching Team Recorder.")
-            }
-            Section {
-                row("Microphone", model.mic, pane: "Privacy_Microphone") {
-                    if model.mic == .undetermined {
-                        Button("Allow…") { PermissionChecker.requestMicrophone { _ in model.refresh() } }
-                    }
-                }
-            }
-            Section {
-                row("Calendar", model.calendar, pane: "Privacy_Calendars") {
-                    if model.calendar == .undetermined {
-                        Button("Allow…") { PermissionChecker.requestCalendar { _ in model.refresh() } }
-                    }
-                }
-                if model.calendar != .granted {
-                    Toggle("Skip — my organisation blocks calendar", isOn: Binding(
-                        get: { PermissionChecker.calendarSkipped },
-                        set: {
-                            PermissionChecker.calendarSkipped = $0
-                            model.refresh()
-                        }))
-                }
-            }
-        }
-        .formStyle(.grouped)
-    }
-
-    private func row<Extra: View>(_ title: String, _ status: PermissionStatus, pane: String,
-                                  @ViewBuilder extra: () -> Extra) -> some View {
-        LabeledContent(title) {
-            HStack {
-                StatusDot(text: statusText(status), color: statusColor(status))
-                extra()
-                Button("Open System Settings…") { PermissionChecker.openPane(pane) }
-            }
-        }
     }
 }

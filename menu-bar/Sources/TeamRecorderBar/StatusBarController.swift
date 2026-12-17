@@ -82,7 +82,7 @@ class StatusBarController {
         menu.addItem(.separator())
 
         let openItem = NSMenuItem(
-            title: "Open Team Recorder…",
+            title: "Settings…",
             action: #selector(openSettingsWindow),
             keyEquivalent: ""
         )
