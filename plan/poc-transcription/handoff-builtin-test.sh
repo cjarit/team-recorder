@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: bash plan/poc-transcription/handoff-builtin-test.sh [path/to/TeamRecorderBar.app]   (~12 min; needs `make menu-bar` first; not while recording)
+# Usage: bash plan/poc-transcription/handoff-builtin-test.sh [path/to/TeamRecorderBar.app]   (~16 min; needs `make menu-bar` first; not while recording)
 #        bash plan/poc-transcription/handoff-builtin-test.sh --check <handoff.json> <notes-dir> <hook.log> <transcriber.log>
 #        bash plan/poc-transcription/handoff-builtin-test.sh --merge <backup.json|-> <result.json> <test-dir> <out.json>
 # Queue regression test for the built-in engine: a stub transcriber and a stub after-transcript command stand in for the real ones.
@@ -51,7 +51,8 @@ keep = load(bak)
 have = {i["path"] for i in keep}
 for i in load(res):
     if i["path"].startswith(T + "/") or i["path"] in have: continue
-    i.update(state={"pending": {}}, attempts=0); i.pop("lastError", None); i.pop("afterScript", None)
+    if "waitingMixdown" not in i["state"]: i.update(state={"pending": {}})
+    i.update(attempts=0); i.pop("lastError", None); i.pop("afterScript", None)
     keep.append(i); print("carried over a real recording: " + i["start"])
 if keep: json.dump(keep, open(out, "w"), indent=1)
 PY

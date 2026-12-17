@@ -65,14 +65,14 @@ final class HandoffQueue {
     }
 
     static func plainError(_ raw: String) -> String {
-        if raw.contains("model not installed") { return "Speech model not found. Check Settings › Transcription." }
-        if raw.contains("transcriber missing") { return "Transcriber is missing. Reinstall Team Recorder." }
-        if raw.contains("recording file not found") { return "The recording file was moved or deleted." }
-        if raw.contains("command not found") { return "Script not found. Choose it again in Settings › Transcription." }
         if raw.hasPrefix(commandErrorPrefix) {
             let reason = raw.split(separator: ":", maxSplits: 1).dropFirst().first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
             return reason.isEmpty ? "The transcript is saved, but the script after it failed." : "Transcript saved. \(reason)"
         }
+        if raw.contains("model not installed") { return "Speech model not found. Check Settings › Transcription." }
+        if raw.contains("transcriber missing") { return "Transcriber is missing. Reinstall Team Recorder." }
+        if raw.contains("recording file not found") { return "The recording file was moved or deleted." }
+        if raw.contains("command not found") { return "Script not found. Choose it again in Settings › Transcription." }
         if raw.hasPrefix("transcriber exit") { return "Couldn't transcribe this recording." }
         return raw
     }
