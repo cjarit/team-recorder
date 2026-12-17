@@ -1,5 +1,7 @@
 # Meeting → MoM → KB automation — spec + plan (v3, 2026-12-14 — after the owner's grill session)
 
+**Superseded 2026-12-17 for stages [4]–[6]:** the chain after the MoM is now the Work Log pipeline — `~/Documents/Claude/Projects/Work Log/plan.md`. MoMs go to `~/Documents/Work Log/<month>/<day>/meeting/` (not KB raw); the KB is written unattended by skill `work-log-ingest` under the owner's rules (meeting-only facts as `รอยืนยัน`, conflicts reported, not overwritten); Duet reads a private Claude page and the whole KB (owner decisions 2026-12-17), not an outbox. The sections below are kept as history.
+
 Status (2026-12-16): the transcription PoC ran and closed as V1 with written limits (`DECISIONS.md` 2026-12-15). Phase 1 (recording → MoM, auto hand-off) is built — steps 0–2 done, step 3 gate on real meetings in progress (`phase1-handoff-plan.md`, `phase1-gate-log.md`). The later phases below (MoM → KB raw → scheduled ingest → Claude Duet) are not built.
 
 ## 1. Goal

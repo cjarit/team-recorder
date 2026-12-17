@@ -247,3 +247,6 @@ Owner, after T1, then clarified: tune Whisper and the transcriber app as far as 
 - **Not expected:** better Thai accuracy by itself — the 2026-12-15 PoC found the transcriber model is the limit, and the same model family is used. The gain is one app, our own control, no dependency on their releases.
 - **Plan:** `plan/v3.0-transcription-plan.md` (draft, owner's go needed before the PoC starts).
 - **Record of "intended from the start":** no earlier written roadmap entry was found (searched: `grep -rli roadmap plan project-context README.md` → only `project-context/repo-structure.md`, an archive pointer; `requirements-public-release.md:266` lists transcription as out of scope for the v1 public release). This entry is now the record.
+
+## 2026-12-17 — MoMs reach the KB through the Work Log, unattended
+Supersedes the 2026-12-15 condition "the owner reads every MoM before the KB" and the automation-spec outbox design. Owner (Work Log grill Q1/Q12): full auto into the KB, with meeting-only facts written as `รอยืนยัน`, chat and documents ranking above meetings, and confirmed values never overwritten (conflict report instead). Record and rules: `~/Documents/Claude/Projects/Work Log/plan.md`, vault `GOVERNANCE.md` (auto-ingest section, KB 41b7f46).
