@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตรวจ UX/UI ของ Team Recorder ทั้งแอป</title>
+<style>
+:root{--bg:#f6f7fa;--card:#fff;--text:#1b2230;--muted:#5d6878;--line:#dde2ea;--accent:#2c5fb3;--accent-soft:#e8effb;
+--red:#b3261e;--red-soft:#fbe9e7;--amber:#8a5a00;--amber-soft:#fdf3dc;--green:#1e6b3a;--green-soft:#e4f4ea;--grey-soft:#eef0f4;--purple:#6a3fb0;--purple-soft:#efe8fb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151e;--card:#171e2a;--text:#eef2f7;--muted:#a3adbb;--line:#2c3646;--accent:#8db6f5;--accent-soft:#1c2a40;
+--red:#f2a49c;--red-soft:#3a1d1b;--amber:#f0c46a;--amber-soft:#342913;--green:#8fd4a6;--green-soft:#15301f;--grey-soft:#222b39;--purple:#c4a8f5;--purple-soft:#2a2140}}
+:root[data-theme="dark"]{--bg:#10151e;--card:#171e2a;--text:#eef2f7;--muted:#a3adbb;--line:#2c3646;--accent:#8db6f5;--accent-soft:#1c2a40;
+--red:#f2a49c;--red-soft:#3a1d1b;--amber:#f0c46a;--amber-soft:#342913;--green:#8fd4a6;--green-soft:#15301f;--grey-soft:#222b39;--purple:#c4a8f5;--purple-soft:#2a2140}
+*{box-sizing:border-box}
+body{margin:0;padding:28px 16px 80px;background:var(--bg);color:var(--text);font:15px/1.7 -apple-system,"Noto Sans Thai","Sukhumvit Set",sans-serif}
+main{max-width:1040px;margin:0 auto}
+h1{font-size:26px;margin:0 0 4px;line-height:1.3}
+h2{font-size:20px;margin:44px 0 6px;line-height:1.35}
+h3{font-size:16px;margin:0 0 6px;line-height:1.4}
+p{margin:0 0 10px}
+.lead,.muted{color:var(--muted)}
+.lead{margin-bottom:18px}
+.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;overflow-wrap:anywhere}
+.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.howto .card{margin:0}
+.step-n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--card);font-weight:700;font-size:13px;margin-right:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:28px;line-height:1.2}
+.t-good{color:var(--green)}.t-bad{color:var(--red)}.t-muted{color:var(--muted)}.t-accent{color:var(--accent)}.t-warn{color:var(--amber)}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0 6px;border:1px solid var(--line)}
+.bar span{display:block}
+.s-high{background:var(--red)}.s-med{background:var(--amber)}.s-low{background:var(--line)}.s-muted{background:var(--grey-soft)}.s-good{background:var(--green)}.s-accent{background:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle;border:1px solid var(--line)}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;margin:0 6px 4px 0;white-space:nowrap}
+.c-high{background:var(--red-soft);color:var(--red)}.c-med{background:var(--amber-soft);color:var(--amber)}.c-low{background:var(--grey-soft);color:var(--muted)}
+.c-valid{background:var(--green-soft);color:var(--green)}.c-partial{background:var(--amber-soft);color:var(--amber)}.c-reframe{background:var(--purple-soft);color:var(--purple)}
+.c-false_positive{background:var(--grey-soft);color:var(--muted)}.c-decide{background:var(--accent-soft);color:var(--accent)}
+.callout{border-left:5px solid var(--amber)}.callout.info{border-left-color:var(--accent)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 6px;align-items:stretch}
+.fbox{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5}
+.fbox b{display:block;font-size:14px;margin-bottom:2px}
+.fbox .cost{display:block;margin-top:6px;color:var(--muted)}
+.fbox.owner{border-top-color:var(--purple)}.fbox.park{border-top-color:var(--line);opacity:.8}
+.fline{margin-top:8px;background:var(--grey-soft);border-radius:10px;padding:10px 14px;font-size:13px}
+.decision{border-left:5px solid var(--accent)}
+.ctx{background:var(--grey-soft);border-radius:10px;padding:12px 14px;margin:10px 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0}
+.opt{border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;display:block;background:var(--card)}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin-right:8px}
+.opt .ex{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+.opt .rec{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;color:var(--accent)}
+.settle{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px}
+.settle div{border-radius:8px;padding:8px 12px}
+.settle .yes{background:var(--green-soft)}.settle .no{background:var(--amber-soft)}
+textarea{width:100%;min-height:62px;margin-top:8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+button{padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--card);font:inherit;font-size:14px;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+.row-actions{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.copied{font-size:13px;color:var(--green)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+.filters button{padding:5px 12px;font-size:13px}
+.item{padding:14px 18px}
+.item-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.item-id{font-weight:700;color:var(--accent);margin-right:6px}
+.item dl{display:grid;grid-template-columns:130px 1fr;gap:4px 14px;margin:10px 0 0;font-size:14px}
+.item dt{color:var(--muted)}.item dd{margin:0}
+code{font-size:12.5px;background:var(--grey-soft);padding:1px 5px;border-radius:4px}
+.verdict{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.verdict label{cursor:pointer}
+details summary{cursor:pointer;color:var(--accent);font-size:14px;margin-top:8px}
+.item.done{opacity:.72}
+.gloss summary{font-weight:600;color:var(--text);margin:0}.gloss dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:12px 0 0;font-size:14px}.gloss dt{font-weight:600}.gloss dd{margin:0}
+.info{padding:12px 18px}.info h3{font-size:15px;margin:0}
+@media (max-width:560px){.gloss dl{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+.table-wrap{overflow-x:auto}
+.progress{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px}
+.progress .pbar{flex:1;min-width:120px;height:8px;background:var(--grey-soft);border-radius:4px;overflow:hidden}
+.progress .pbar span{display:block;height:100%;background:var(--accent);width:0}
+pre#out{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px;max-height:420px;overflow:auto}
+@media (max-width:860px){.howto{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){#b-status table,#b-status tbody,#b-status tr,#b-status td{display:block;width:100%}#b-status thead{display:none}#b-status tr{border-bottom:1px solid var(--line);padding:8px 0}#b-status td{border:0;padding:2px 0;min-width:0!important}.settle,.howto{grid-template-columns:1fr}.item dl{grid-template-columns:1fr}.item dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="application/json" id="page-data">{"meta": {"title": "ตรวจ UX/UI ของ Team Recorder ทั้งแอป", "subtitle": "ก่อนแก้รอบเดียว — 17 ธ.ค. 2026", "source": "menu-bar/Sources/TeamRecorderBar + ภาพหน้าจอ 3 ภาพ", "language": "th", "file": "ux-review-2026-12-17-check.html", "storage_key": "html-review:ux-review-2026-12-17-check"}, "summary": {"stats": [{"value": 15, "label": "จุดที่เสนอแก้", "tone": "accent"}, {"value": 5, "label": "เรื่องที่คุณต้องเลือก", "tone": "warn"}, {"value": 4, "label": "จุดที่กระทบการใช้ทุกวัน", "tone": "bad"}], "bar": {"title": "จุดที่เสนอแก้ตามน้ำหนัก", "segments": [{"value": 4, "label": "สูง 4", "tone": "high"}, {"value": 8, "label": "กลาง 8", "tone": "med"}, {"value": 3, "label": "ต่ำ 3", "tone": "low"}]}, "callouts": [{"title": "ขอบเขตของการตรวจ", "body": "ตรวจจากโค้ดทุกหน้าจอและภาพหน้าจอ 3 ภาพ (Status เดิม, Overview, Transcription) ยังไม่ได้เห็นด้วยตา: popover, แท็บ Recording, แท็บ Calendars, Setup Guide, โหมดสว่าง จุดที่อ้างจากโค้ดอย่างเดียวอาจดูต่างจากที่คิดเมื่อเปิดจริง", "tone": "warn"}, {"title": "ไม่ได้เสนอ", "body": "ภาษาของ UI (ตอนนี้เป็นอังกฤษทั้งหมด) และหน้าตาไอคอนบนแถบเมนู ไม่อยู่ในรอบนี้ ถ้าต้องการให้เพิ่ม เขียนในช่องความเห็นได้", "tone": "info"}]}, "flow": {"steps": [{"title": "1 · คุณเลือก", "body": "5 เรื่องด้านล่าง และติ๊กจุดที่ไม่เห็นด้วย", "kind": "owner"}, {"title": "2 · แก้รอบเดียว", "body": "ทุกจุดที่ผ่าน บน branch v3-transcription", "kind": "work"}, {"title": "3 · คุณดูภาพจริง", "body": "ผมขอภาพหน้าจอทุกหน้าที่แก้ ก่อนนับว่าเสร็จ", "kind": "owner"}]}, "decisions": {"entries": [{"id": "DEC-1", "title": "คำว่า Watching / Watcher", "context": "แอปใช้คำนี้ 6 ที่: Pause Watching, Start Watching, Can't Start Watcher, Watcher Not Configured, เมนู \"Can't start watcher — Show details…\" และแถว Watcher ใน Details ผู้ใช้คือ designer ที่ไม่รู้ว่า watcher คืออะไร", "what_happens": "เปลี่ยนคำบนปุ่ม เมนู popover และคู่มือทั้งหมดให้เป็นคำเดียวกัน", "options": [{"value": "auto", "label": "Auto-record", "example": "ปุ่ม \"Pause Auto-record\" / \"Resume Auto-record\" · สถานะ \"Auto-record is off\" · ข้อผิดพลาด \"Can't start auto-record\"", "recommended": true}, {"value": "switch", "label": "สวิตช์ \"Record meetings automatically\"", "example": "แทนปุ่มด้วยสวิตช์เปิดปิดใน Overview และ popover · สถานะ Paused = สวิตช์ปิด"}, {"value": "keep", "label": "คงคำเดิม", "example": "Pause Watching / Start Watching"}], "tension": "สวิตช์ตรงกับความหมายที่สุด แต่ปุ่มใน popover ตอน Paused ต้องเด่นกว่าสวิตช์ เพราะเป็นสถานะที่ทำให้พลาดประชุม"}, {"id": "DEC-2", "title": "ลำดับในแท็บ Overview", "context": "ตอนนี้เรียง Status → Permissions → Last recording → Details ภาพหน้าจอแสดงว่า Last recording อยู่ล่างและ Details ตกขอบ", "what_happens": "กำหนดว่าเปิด Settings แล้วเห็นอะไรก่อน", "options": [{"value": "daily", "label": "ตามการใช้ประจำวัน", "example": "Status → Last recording → คิวถอดเสียง → Permissions (ยุบเมื่อปกติ ตาม U-09) → Details", "recommended": true}, {"value": "health", "label": "ตามสุขภาพระบบ (แบบเดิม)", "example": "Status → Permissions → Last recording → Details"}]}, {"id": "DEC-3", "title": "ตัวเลือก \"MeetingTranscriber app\" ในแท็บ Transcription", "context": "แถว \"Transcribe with\" มี 2 ตัวเลือก ตัวที่สองคือเส้นทางเดิมที่จะเลิกใช้ ตอนนี้เก็บไว้เป็นทางถอยระหว่างทดสอบ", "what_happens": "กำหนดว่าผู้ใช้เห็นตัวเลือกนี้ไหม", "options": [{"value": "hide", "label": "ซ่อนไว้ใน Details ของ Overview จนกว่าจะลบ", "example": "แท็บ Transcription เหลือ: สวิตช์, Quality, After a transcript is saved, Transcribe a File…", "recommended": true}, {"value": "show", "label": "แสดงต่อไปจนผ่านประชุมจริง 5 ครั้ง", "example": "เหมือนภาพหน้าจอตอนนี้"}, {"value": "remove", "label": "ลบเลยตอนนี้", "example": "เหลือเส้นทางเดียว ถ้าตัวใหม่มีปัญหาต้องติดตั้งแอปสำรอง"}], "tension": "ซ่อนแล้วหน้าจอสะอาด แต่ถ้าตัวใหม่พลาดในประชุมจริง คุณต้องจำว่าทางถอยอยู่ใน Details"}, {"id": "DEC-4", "title": "ชื่อแท็บ Recording", "context": "แท็บนี้ (เดิมชื่อ General) มี Recordings folder, Launch at Login, Notify when saved และกลุ่ม Audio สองข้อกลางไม่ใช่เรื่องการอัด", "what_happens": "เปลี่ยนชื่อแท็บ หรือย้ายสองข้อนั้น", "options": [{"value": "general", "label": "กลับไปชื่อ General", "example": "Overview · General · Transcription · Calendars", "recommended": true}, {"value": "move", "label": "คงชื่อ Recording แล้วย้าย Launch at Login กับ Notify ไป Overview", "example": "Recording เหลือ: โฟลเดอร์ + Audio"}, {"value": "keep", "label": "คงไว้ตามตอนนี้", "example": "Recording มีทั้ง 4 กลุ่ม"}]}, {"id": "DEC-5", "title": "ทางเข้า 2 ทาง: คลิกซ้าย (popover) กับคลิกขวา (เมนู)", "context": "คลิกซ้ายได้ popover ที่มี Settings…, Open Recordings Folder, Quit คลิกขวาได้เมนูที่มี Settings…, Pause Watching, Setup Guide…, Uninstall…, Quit คำสั่ง Pause อยู่แค่ในคลิกขวากับ Settings", "what_happens": "กำหนดว่าคำสั่งไหนอยู่ที่ไหน", "options": [{"value": "popover", "label": "popover มีครบที่ใช้บ่อย เมนูคลิกขวาเหลือสั้น", "example": "popover: เพิ่ม Pause · คลิกขวา: Settings…, Pause, Quit · Setup Guide กับ Uninstall ไปอยู่ใน Settings › Details", "recommended": true}, {"value": "keep", "label": "คงไว้ตามตอนนี้", "example": "สองทางเข้ามีคำสั่งต่างกันบางส่วน"}]}]}, "items": {"note": "เรียงตามผลต่อการใช้ประจำวัน ไม่ติ๊ก = แก้ตามที่เสนอ", "entries": [{"id": "U-01", "severity": "high", "title": "แจ้งเตือน 3 ครั้งต่อ 1 ประชุม", "what": "หลังประชุมจบ ระบบแจ้ง \"Saved: …\" ตามด้วย \"Transcript saved: …\" และสคริปต์เขียนบันทึกแจ้ง \"Meeting notes saved\" อีกครั้ง", "fix": "เมื่อมีสคริปต์ตั้งไว้ ไม่แจ้ง \"Transcript saved\" ให้สคริปต์แจ้งตอนจบทีเดียว ถ้าไม่มีสคริปต์ แจ้ง \"Transcript ready: ชื่อประชุม\"", "evidence": "menu-bar/Sources/TeamRecorderBar/HandoffQueue.swift:383, StatusBarController.swift:614", "tag": "แจ้งเตือน", "example": "ประชุม 1 ชั่วโมง ได้แจ้งเตือนตอนจบ, อีกราว 8 นาที และอีกราว 2 นาทีถัดมา"}, {"id": "U-02", "severity": "high", "title": "ข้อความผิดพลาดเป็นภาษาเครื่อง", "what": "เมื่อถอดเสียงล้มเหลว popover และแจ้งเตือนแสดงข้อความดิบจากโปรแกรม", "fix": "แปลงเป็นข้อความสั้นที่บอกว่าต้องทำอะไร เช่น \"Couldn't transcribe — Retry\" หรือ \"Speech model not found\" รายละเอียดเทคนิคไปอยู่ใน log", "evidence": "menu-bar/Sources/TeamRecorderBar/HandoffQueue.swift:561, PopoverView.swift:226-232", "tag": "ข้อความ", "example": "\"Transcript failed: Fail Test — transcriber exit 4: ERROR: planted failure\""}, {"id": "U-03", "severity": "high", "title": "มองไม่ออกว่ากำลังถอดเสียงอยู่", "what": "popover แสดง \"Transcript waiting for 1 meeting\" พร้อมไอคอนนาฬิกา ทั้งตอนรอคิวและตอนกำลังถอดจริง ไอคอนบนแถบเมนูไม่เปลี่ยน ประชุมยาวใช้เครื่องหนัก 10–40 นาทีโดยไม่มีสัญญาณ", "fix": "แยก 3 สถานะ: \"Transcribing: ชื่อประชุม\" (มีวงหมุน), \"Paused while recording\", \"N meetings waiting\"", "evidence": "menu-bar/Sources/TeamRecorderBar/PopoverView.swift:205-214", "tag": "popover", "example": "ถอดประชุม 291 นาที เครื่องทำงานหนัก 39 นาที popover ขึ้นแค่ \"waiting\""}, {"id": "U-04", "severity": "high", "title": "หัวข้อใน popover ยังเขียน \"Meeting Notes\"", "what": "แอปตอนนี้ทำ transcript ไม่ได้เขียนบันทึกเอง แต่หัวข้อส่วนคิวยังเป็น \"Meeting Notes\" และข้อความข้างใต้ขึ้น \"Transcript waiting…\"", "fix": "เปลี่ยนหัวข้อเป็น \"Transcripts\" เมื่อใช้ตัวถอดเสียงในแอป", "evidence": "menu-bar/Sources/TeamRecorderBar/PopoverView.swift:56", "tag": "คำ", "example": "หัวข้อ Meeting Notes แต่แถวข้างใต้พูดถึง Transcript"}, {"id": "U-05", "severity": "med", "title": "เปิด transcript จากแอปไม่ได้", "what": "popover มีแถว Last Recording ที่เปิดไฟล์เสียงได้ แต่ไม่มีทางไป transcript หรือโฟลเดอร์ Meeting Notes", "fix": "เพิ่มแถว \"Open Transcripts Folder\" คู่กับ \"Open Recordings Folder\"", "evidence": "menu-bar/Sources/TeamRecorderBar/PopoverView.swift:67", "tag": "popover", "example": "ถอดเสียงเสร็จแล้วต้องเปิด Finder ไปหา Documents › Meeting Notes เอง"}, {"id": "U-06", "severity": "med", "title": "กดเลือกไฟล์มาถอดเสียงแล้วไม่มีอะไรตอบกลับ", "what": "ปุ่ม \"Transcribe a File…\" เพิ่มไฟล์เข้าคิวเงียบๆ ในหน้าต่าง Settings ไม่มีข้อความยืนยัน", "fix": "แสดงบรรทัดใต้ปุ่ม เช่น \"2 files added — see progress from the menu bar icon\"", "evidence": "menu-bar/Sources/TeamRecorderBar/SettingsWindowController.swift (TranscriptionTab.chooseFile)", "tag": "Settings"}, {"id": "U-07", "severity": "med", "title": "ไม่บอกว่า transcript กับไฟล์สำรองเก็บที่ไหน และโตแค่ไหน", "what": "แท็บ Transcription บอกปลายทางเป็นข้อความในคำอธิบาย เปลี่ยนไม่ได้จากหน้าจอ ส่วนโฟลเดอร์ Tracks/ (ไฟล์ 2 แทร็ก ราว 30 MB ต่อชั่วโมง ไม่ลบเอง) ไม่ถูกพูดถึงเลย", "fix": "เพิ่มแถว \"Transcripts folder\" (Change… / Show in Finder) และบรรทัด \"Multi-track backups: ขนาดรวม — Show in Finder\"", "evidence": "menu-bar/Sources/TeamRecorderBar/HandoffQueue.swift (notesDir), recorder main.swift (kTracksFolder)", "tag": "Settings"}, {"id": "U-08", "severity": "med", "title": "ปุ่ม \"Go to Permissions\" พาไปแท็บที่ไม่มีชื่อนั้นแล้ว", "what": "แท็บ Calendars มีปุ่มนี้ ตอนนี้พาไป Overview", "fix": "เปลี่ยนเป็น \"Go to Overview\"", "evidence": "menu-bar/Sources/TeamRecorderBar/SettingsWindowController.swift (CalendarsTab)", "tag": "คำ"}, {"id": "U-09", "severity": "med", "title": "Overview แสดงสิทธิ์ 3 แถวตลอด ทั้งที่ popover ซ่อนเมื่อปกติ", "what": "popover แสดงส่วน Permissions เฉพาะเมื่อมีปัญหา แต่ Overview แสดง 3 แถวเขียวเสมอ ดันส่วน Last recording ลงล่าง", "fix": "เมื่อครบทุกสิทธิ์ ยุบเป็นแถวเดียว \"Permissions · All granted\" กดกางได้ เมื่อมีปัญหาจึงกางเองพร้อมปุ่มแก้", "evidence": "menu-bar/Sources/TeamRecorderBar/SettingsWindowController.swift (OverviewTab)", "tag": "Settings", "example": "ภาพหน้าจอ 17 ธ.ค.: เขียว 3 แถว กินพื้นที่กลางหน้า"}, {"id": "U-10", "severity": "med", "title": "Free space แสดงตลอด", "what": "พื้นที่ว่าง 510 GB ไม่ใช่สิ่งที่ต้องดูทุกครั้ง แอปเตือนเองเมื่อเหลือน้อยอยู่แล้ว", "fix": "ย้ายไปใน Details และแสดงในส่วนสถานะเฉพาะเมื่อเหลือน้อย", "evidence": "menu-bar/Sources/TeamRecorderBar/SettingsWindowController.swift (OverviewTab)", "tag": "Settings"}, {"id": "U-11", "severity": "med", "title": "เลขรุ่นแสดง 2.0.1", "what": "build ที่ติดตั้งคือ v3 แต่ Details ยังขึ้น 2.0.1", "fix": "ขึ้นเลขรุ่นเป็น 3.0.0-beta ระหว่างทดสอบ", "evidence": "menu-bar/Resources/Info.plist", "tag": "รุ่น", "example": "หน้าจอ Status เดิมแสดง Version 2.0.1"}, {"id": "U-12", "severity": "med", "title": "Uninstall อยู่ในเมนูคลิกขวา ใกล้ Quit", "what": "คำสั่งลบแอปอยู่ห่างจาก Quit หนึ่งแถว และใช้น้อยมาก", "fix": "ย้ายไป Settings › Overview › Details", "evidence": "menu-bar/Sources/TeamRecorderBar/StatusBarController.swift:113", "tag": "เมนู"}, {"id": "U-13", "severity": "low", "title": "เวลาที่บันทึกใน popover หายหลังเปิดแอปใหม่", "what": "ชื่อไฟล์ล่าสุดจำไว้แล้ว (แก้ 17 ธ.ค.) แต่เวลายังอ่านจากค่าที่หายเมื่อเริ่มใหม่", "fix": "ใช้เวลาที่จำไว้ชุดเดียวกับชื่อ", "evidence": "menu-bar/Sources/TeamRecorderBar/StatusBarController.swift:221-232", "tag": "popover"}, {"id": "U-14", "severity": "low", "title": "ชื่อสคริปต์ไม่บอกว่าอยู่ที่ไหน", "what": "แถว \"Run a script\" แสดงแค่ notes-hook.sh", "fix": "เพิ่ม tooltip เป็น path เต็ม และปุ่ม \"Show in Finder\"", "evidence": "menu-bar/Sources/TeamRecorderBar/SettingsWindowController.swift (TranscriptionTab)", "tag": "Settings", "example": "ภาพหน้าจอแท็บ Transcription"}, {"id": "U-15", "severity": "low", "title": "คำเทคนิคใน Setup Guide", "what": "ขั้น Calendar ขึ้น \"Calendar bridge ready — recordings will use meeting titles.\"", "fix": "\"Calendar connected — recordings will use meeting titles.\"", "evidence": "menu-bar/Sources/TeamRecorderBar/SetupWindowController.swift:384", "tag": "คำ"}]}, "glossary": {"entries": [{"term": "popover", "meaning": "กล่องที่ขึ้นเมื่อคลิกซ้ายที่ไอคอนบนแถบเมนู"}, {"term": "Details", "meaning": "ส่วนพับได้ท้ายแท็บ Overview เก็บของที่ใช้นานๆ ครั้ง"}, {"term": "Tracks/", "meaning": "โฟลเดอร์ย่อยในโฟลเดอร์อัดเสียง เก็บไฟล์ 2 แทร็ก (เสียงคนอื่น + ไมค์) เป็นสำรอง"}, {"term": "สคริปต์", "meaning": "ไฟล์คำสั่งที่แอปรันหลังได้ transcript เครื่องคุณใช้ตัวที่เขียนบันทึกประชุม"}]}}</script>
+<script>
+const LABELS={
+th:{checked:"เช็คแล้ว",jump:"ไปที่ปุ่มส่งผล",section:"ส่วนที่",
+howto:[["อ่านภาพรวมและตัดสินใจ","แต่ละข้อที่ต้องตัดสินมีบริบท ตัวอย่างของแต่ละทาง และสิ่งที่หลักฐานยังตอบไม่ได้ กดคัดลอกเป็น prompt ทีละข้อได้"],["เช็คทีละข้อ","เลือก เห็นด้วย / ไม่เห็นด้วย / ถามเพิ่ม แล้วเขียนคอมเมนต์ถ้ามี คำตอบจำไว้ในเบราว์เซอร์นี้"],["กดส่งผลทั้งหมด","ปุ่มท้ายหน้ารวมทุกคำตอบเป็น prompt เดียว คัดลอกแล้ววางกลับในแชท"]],
+summary:"ภาพรวม",glossary:"ศัพท์และรหัสที่ใช้",glossary_hint:"กดเพื่อเปิด",info_list:"ข้อมูลประกอบ (ไม่ต้องตอบ)",flow:"ลำดับงานที่เสนอ",decisions:"สิ่งที่คุณต้องตัดสินใจ",items:"เช็คทีละข้อ",agree_list:"จุดที่ต้องยืนยัน",status_table:"สิ่งที่ยังค้าง",export:"ส่งผลกลับ",
+decide:"ต้องตัดสิน",context:"บริบท",what_happens:"จะเกิดอะไร",settled:"หลักฐานยืนยันแล้ว",open:"หลักฐานยังตอบไม่ได้",tension:"สิ่งที่ต้องชั่ง",tension_tail:"ลองเทียบกับที่คุณคิดก่อนเลือก",recommended:"ที่แนะนำ",
+comment:"คอมเมนต์ (ไม่บังคับ)",copy_one:"คัดลอก prompt ข้อนี้",copied:"คัดลอกแล้ว",
+verdict:{valid:"ถูก",partial:"ถูกบางส่วน",reframe:"ตีกรอบใหม่",false_positive:"ผิด ไม่ต้องแก้"},severity:{high:"สูง",med:"กลาง",low:"ต่ำ"},
+answer:{agree:"เห็นด้วย",disagree:"ไม่เห็นด้วย",ask:"ถามเพิ่ม",keep:"ยังต้องทำ",drop:"ตัดทิ้ง"},
+f_all:"ทั้งหมด",f_fp:"ผิด ไม่ต้องแก้",f_todo:"ยังไม่เช็ค",none:"ไม่มีข้อในตัวกรองนี้",
+what:"คืออะไร",example:"ตัวอย่าง",fix:"จะทำอย่างไร",evidence:"หลักฐาน",
+th_item:"รายการ",th_state:"สถานะ",th_you:"คุณว่า",note_ph:"หมายเหตุ",
+export_body:"กดปุ่มแล้ววางข้อความในแชท ระบบรวมเฉพาะข้อที่คุณเลือกหรือเขียนคอมเมนต์ไว้",include_all:"รวมข้อที่ยังไม่ได้แตะด้วย",copy_all:"คัดลอก prompt ทั้งหมด",reset:"ล้างคำตอบทั้งหมด",reset_confirm:"ล้างคำตอบทั้งหมดในหน้านี้?",
+reply_head:"ผลตรวจจากหน้า",chose:"เลือก",not_chosen:"(ยังไม่เลือก)",comment_word:"ความเห็น",unchecked:"ยังไม่ได้เช็ค",reply_tail:"ข้อที่ไม่ได้แตะ ให้ถือตามที่เสนอไว้",storage:"คำตอบจำไว้ในเบราว์เซอร์นี้เท่านั้น ก่อนปิดหน้าให้กดคัดลอกเก็บไว้"},
+en:{checked:"Checked",jump:"Go to send",section:"Part",
+howto:[["Read the overview and decide","Each decision has context, one example per option, and what the evidence leaves open. Copy a single decision as a prompt if you like."],["Check item by item","Pick agree / disagree / ask, add a comment if you want. Answers are kept in this browser."],["Send everything back","The button at the end joins every answer into one prompt to paste into the chat."]],
+summary:"Overview",glossary:"Terms and codes",glossary_hint:"click to open",info_list:"For reference (no answer needed)",flow:"Proposed order",decisions:"Decisions for you",items:"Check item by item",agree_list:"Points to confirm",status_table:"Still open",export:"Send back",
+decide:"Decide",context:"Context",what_happens:"What happens",settled:"The evidence settles",open:"The evidence leaves open",tension:"Tension",tension_tail:"Check it against your own judgment before choosing.",recommended:"Recommended",
+comment:"Comment (optional)",copy_one:"Copy this prompt",copied:"Copied",
+verdict:{valid:"Valid",partial:"Partly valid",reframe:"Reframed",false_positive:"False positive"},severity:{high:"High",med:"Medium",low:"Low"},
+answer:{agree:"Agree",disagree:"Disagree",ask:"Ask more",keep:"Still needed",drop:"Drop"},
+f_all:"All",f_fp:"False positives",f_todo:"Not checked",none:"Nothing in this filter",
+what:"What",example:"Example",fix:"Proposed",evidence:"Evidence",
+th_item:"Item",th_state:"State",th_you:"Your call",note_ph:"Note",
+export_body:"Press the button and paste the text into the chat. Only items you answered or commented on are included.",include_all:"Include untouched items",copy_all:"Copy all as prompt",reset:"Clear all answers",reset_confirm:"Clear every answer on this page?",
+reply_head:"Review results from page",chose:"Chose",not_chosen:"(not chosen)",comment_word:"Comment",unchecked:"not checked",reply_tail:"Untouched items keep the proposal.",storage:"Answers are kept in this browser only; copy them before closing."}
+};
+const DATA=JSON.parse(document.getElementById("page-data").textContent);
+const L=LABELS[DATA.meta.language]||LABELS.th;
+const KEY=DATA.meta.storage_key;
+let state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){state={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}updateProgress()}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]))}
+function get(id){return state[id]||(state[id]={})}
+function blockTitle(key){return (DATA[key]&&DATA[key].title)||L[key]}
+function note(key){return DATA[key]&&DATA[key].note?`<p class="muted small">${esc(DATA[key].note)}</p>`:""}
+function copyText(t,msg){
+  const done=()=>{if(msg){msg.textContent=L.copied;setTimeout(()=>msg.textContent="",2000)}};
+  const fb=()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove();done()};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(fb)}else fb();
+}
+function bindAnswer(root,id,key){
+  root.querySelectorAll("input[type=radio]").forEach(r=>r.addEventListener("change",()=>{get(id)[key]=r.value;if(key==="verdict"&&root.classList.contains("item"))root.classList.add("done");save()}));
+  const ta=root.querySelector("textarea");if(ta)ta.addEventListener("input",e=>{get(id).comment=e.target.value;save()});
+}
+function radios(name,values,current){return values.map(v=>`<label><input type="radio" name="${esc(name)}" value="${v}"${current===v?" checked":""}> ${esc(L.answer[v])}</label>`).join("")}
+
+let secN=0;
+function heading(key,id){secN++;return `<h2${id?` id="${id}"`:""}>${esc(L.section)} ${secN} · ${esc(blockTitle(key))}</h2>${note(key)}`}
+
+function renderShell(){
+  const m=DATA.meta;
+  let h=`<h1>${esc(m.title)}</h1>`;
+  const sub=[m.subtitle,m.source?`<code>${esc(m.source)}</code>`:""].filter(Boolean);
+  if(sub.length)h+=`<p class="lead">${m.subtitle?esc(m.subtitle):""}${m.subtitle&&m.source?" · ":""}${m.source?`<code>${esc(m.source)}</code>`:""}</p>`;
+  h+=`<div class="progress"><span>${esc(L.checked)} <b id="p-count">0</b> / <b id="p-total">0</b></span><div class="pbar"><span id="p-bar"></span></div><button id="jump-export" class="ghost">${esc(L.jump)}</button></div>`;
+  h+=`<div class="howto">${L.howto.map((s,i)=>`<div class="card"><span class="step-n">${i+1}</span><b>${esc(s[0])}</b><p class="small muted">${esc(s[1])}</p></div>`).join("")}</div>`;
+  h+=`<div id="b-summary"></div><div id="b-glossary"></div><div id="b-flow"></div><div id="b-decisions"></div><div id="b-items"></div><div id="b-agree"></div><div id="b-status"></div><div id="b-info"></div><div id="b-export"></div>`;
+  document.getElementById("app").innerHTML=h;
+}
+
+function renderSummary(){
+  const s=DATA.summary;if(!s)return;
+  let h=`<h2>${esc(s.title||L.summary)}</h2>${s.note?`<p class="muted small">${esc(s.note)}</p>`:""}`;
+  if(s.stats&&s.stats.length)h+=`<div class="stats">${s.stats.map(x=>`<div class="stat"><b class="t-${esc(x.tone||"accent")}">${esc(x.value)}</b><span class="small muted">${esc(x.label)}</span></div>`).join("")}</div>`;
+  if(s.bar){
+    h+=`<div class="card">${s.bar.title?`<p><b>${esc(s.bar.title)}</b></p>`:""}<div class="bar">${s.bar.segments.map(g=>`<span class="s-${esc(g.tone||"low")}" style="flex:${Number(g.value)}"></span>`).join("")}</div>
+    <div class="legend">${s.bar.segments.map(g=>`<span><i class="dot s-${esc(g.tone||"low")}"></i>${esc(g.label)}</span>`).join("")}</div>${s.bar.note?`<p class="small muted" style="margin-top:10px">${esc(s.bar.note)}</p>`:""}</div>`;
+  }
+  (s.callouts||[]).forEach(c=>{h+=`<div class="card callout${c.tone==="info"?" info":""}"><p><b>${esc(c.title)}</b></p><p class="small" style="margin:0">${esc(c.body)}</p></div>`});
+  document.getElementById("b-summary").innerHTML=h;
+}
+
+function renderGlossary(){
+  const g=DATA.glossary;if(!g)return;
+  document.getElementById("b-glossary").innerHTML=`<details class="card gloss"><summary>${esc(g.title||L.glossary)} <span class="muted small">(${g.entries.length} · ${esc(L.glossary_hint)})</span></summary>${g.note?`<p class="muted small" style="margin-top:8px">${esc(g.note)}</p>`:""}<dl>${g.entries.map(e=>`<dt>${esc(e.term)}</dt><dd>${esc(e.meaning)}</dd>`).join("")}</dl></details>`;
+}
+
+function renderInfo(){
+  const b=DATA.info_list;if(!b)return;
+  document.getElementById("b-info").innerHTML=`<h2>${esc(b.title||L.info_list)}</h2>${b.note?`<p class="muted small">${esc(b.note)}</p>`:""}`+
+    b.entries.map(e=>`<div class="card info"><h3>${e.id?`<span class="item-id">${esc(e.id)}</span>`:""}${esc(e.title)}</h3>${e.body?`<p class="small muted" style="margin:4px 0 0">${esc(e.body)}</p>`:""}${e.evidence?`<p class="small" style="margin:4px 0 0"><code>${esc(e.evidence)}</code></p>`:""}</div>`).join("");
+}
+
+function renderFlow(){
+  const f=DATA.flow;if(!f)return;
+  let h=`<h2>${esc(f.title||L.flow)}</h2>${f.note?`<p class="muted small">${esc(f.note)}</p>`:""}`;
+  h+=`<div class="flow">${f.steps.map(s=>`<div class="fbox ${esc(s.kind||"work")}"><b>${esc(s.title)}</b>${esc(s.body||"")}${s.cost?`<span class="cost">${esc(s.cost)}</span>`:""}</div>`).join("")}</div>`;
+  (f.lines||[]).forEach(l=>{h+=`<div class="fline"><b>${esc(l.label)}</b> ${esc(l.body)}</div>`});
+  document.getElementById("b-flow").innerHTML=h;
+}
+
+function decisionPrompt(d){
+  const s=get(d.id),opt=d.options.find(o=>o.value===s.choice);
+  let p=`[${d.id}] ${d.title}\n${L.chose}: ${opt?opt.label:L.not_chosen}`;
+  if(s.comment)p+=`\n${L.comment_word}: ${s.comment}`;
+  return p;
+}
+function renderDecisions(){
+  const b=DATA.decisions;if(!b)return;
+  const box=document.getElementById("b-decisions");
+  box.innerHTML=heading("decisions")+b.entries.map(d=>{const s=get(d.id);return `<div class="card decision" data-id="${esc(d.id)}">
+    <span class="chip c-decide">${esc(d.id)} · ${esc(L.decide)}</span><h3 style="margin-top:8px">${esc(d.title)}</h3>
+    <div class="ctx"><p class="small"><b>${esc(L.context)}</b> ${esc(d.context)}</p><p class="small" style="margin:0"><b>${esc(L.what_happens)}</b> ${esc(d.what_happens)}</p></div>
+    <div class="opts">${d.options.map(o=>`<label class="opt"><input type="radio" name="d-${esc(d.id)}" value="${esc(o.value)}"${s.choice===o.value?" checked":""}><b>${esc(o.label)}</b><span class="ex">${esc(o.example)}</span>${o.recommended?`<span class="rec">${esc(L.recommended)}</span>`:""}</label>`).join("")}</div>
+    ${d.settled||d.open?`<div class="settle">${d.settled?`<div class="yes"><b>${esc(L.settled)}</b><br>${esc(d.settled)}</div>`:""}${d.open?`<div class="no"><b>${esc(L.open)}</b><br>${esc(d.open)}</div>`:""}</div>`:""}
+    ${d.tension?`<p class="small" style="margin-top:10px"><b>${esc(L.tension)}</b> ${esc(d.tension)} <span class="muted">${esc(L.tension_tail)}</span></p>`:""}
+    <textarea placeholder="${esc(L.comment)}">${esc(s.comment||"")}</textarea>
+    <div class="row-actions"><button class="ghost copy-one">${esc(L.copy_one)}</button><span class="copied"></span></div></div>`}).join("");
+  box.querySelectorAll(".decision").forEach(card=>{
+    const id=card.dataset.id,d=b.entries.find(x=>x.id===id);
+    bindAnswer(card,id,"choice");
+    card.querySelector(".copy-one").addEventListener("click",()=>copyText(`${L.reply_head} ${DATA.meta.title} (${DATA.meta.file})\n\n${decisionPrompt(d)}`,card.querySelector(".copied")));
+  });
+}
+
+let filter="all";
+function renderItems(){
+  const b=DATA.items;if(!b)return;
+  const box=document.getElementById("b-items");
+  const sevs=["high","med","low"].filter(v=>b.entries.some(e=>e.severity===v&&e.verdict!=="false_positive"));
+  const f=[["all",L.f_all],...sevs.map(v=>[v,L.severity[v]]),...(b.entries.some(e=>e.verdict==="false_positive")?[["fp",L.f_fp]]:[]),["todo",L.f_todo]];
+  const vis=e=>filter==="all"||(filter==="fp"?e.verdict==="false_positive":filter==="todo"?!get(e.id).verdict:e.severity===filter&&e.verdict!=="false_positive");
+  const list=b.entries.filter(vis);
+  box.innerHTML=(box.dataset.head||(box.dataset.head=heading("items")))+
+    `<div class="filters">${f.map(([k,l])=>`<button class="${filter===k?"":"ghost"}" data-f="${k}">${esc(l)}</button>`).join("")}</div>`+
+    (list.map(e=>{const s=get(e.id);return `<div class="card item${s.verdict?" done":""}" data-id="${esc(e.id)}">
+      <div class="item-head"><h3><span class="item-id">${esc(e.id)}</span>${esc(e.title)}</h3><div>
+      ${e.verdict?`<span class="chip c-${esc(e.verdict)}">${esc(L.verdict[e.verdict])}</span>`:""}${e.severity&&e.verdict!=="false_positive"?`<span class="chip c-${esc(e.severity)}">${esc(L.severity[e.severity])}</span>`:""}${e.tag?`<span class="chip c-low">${esc(e.tag)}</span>`:""}</div></div>
+      <dl><dt>${esc(L.what)}</dt><dd>${esc(e.what)}</dd>${e.example?`<dt>${esc(L.example)}</dt><dd>${esc(e.example)}</dd>`:""}${e.fix?`<dt>${esc(L.fix)}</dt><dd>${esc(e.fix)}</dd>`:""}</dl>
+      ${e.evidence?`<details><summary>${esc(L.evidence)}</summary><p class="small" style="margin-top:6px"><code>${esc(e.evidence)}</code></p></details>`:""}
+      <div class="verdict">${radios("v-"+e.id,["agree","disagree","ask"],s.verdict)}</div>
+      <textarea placeholder="${esc(L.comment)}">${esc(s.comment||"")}</textarea></div>`}).join("")||`<p class="muted">${esc(L.none)}</p>`);
+  box.querySelectorAll(".filters button").forEach(x=>x.addEventListener("click",()=>{filter=x.dataset.f;renderItems()}));
+  box.querySelectorAll(".item").forEach(card=>bindAnswer(card,card.dataset.id,"verdict"));
+}
+
+function renderAgree(){
+  const b=DATA.agree_list;if(!b)return;
+  const box=document.getElementById("b-agree");
+  box.innerHTML=heading("agree_list")+b.entries.map(e=>{const s=get(e.id);return `<div class="card item" data-id="${esc(e.id)}">
+    <h3><span class="item-id">${esc(e.id)}</span>${esc(e.title)}</h3>${e.body?`<p class="small">${esc(e.body)}</p>`:""}
+    <div class="verdict">${radios("v-"+e.id,["agree","disagree","ask"],s.verdict)}</div>
+    <textarea placeholder="${esc(L.comment)}">${esc(s.comment||"")}</textarea></div>`}).join("");
+  box.querySelectorAll(".item").forEach(card=>bindAnswer(card,card.dataset.id,"verdict"));
+}
+
+function renderStatus(){
+  const b=DATA.status_table;if(!b)return;
+  const box=document.getElementById("b-status");
+  box.innerHTML=heading("status_table")+`<div class="card table-wrap"><table><thead><tr><th>${esc(L.th_item)}</th><th>${esc(L.th_state)}</th><th>${esc(L.th_you)}</th></tr></thead><tbody>`+
+    b.entries.map(e=>{const s=get(e.id);return `<tr data-id="${esc(e.id)}"><td>${esc(e.title)}</td><td class="muted">${esc(e.state||"")}</td>
+    <td style="min-width:200px"><div class="verdict small" style="margin:0">${radios("r-"+e.id,["keep","drop"],s.verdict)}</div><textarea placeholder="${esc(L.note_ph)}" style="min-height:38px">${esc(s.comment||"")}</textarea></td></tr>`}).join("")+`</tbody></table></div>`;
+  box.querySelectorAll("tr[data-id]").forEach(tr=>bindAnswer(tr,tr.dataset.id,"verdict"));
+}
+
+function renderExport(){
+  document.getElementById("b-export").innerHTML=`<h2 id="export">${esc(L.export)}</h2><div class="card"><p>${esc(L.export_body)}</p><p class="small muted">${esc(L.storage)}</p>
+    <label class="small"><input type="checkbox" id="all-rows"> ${esc(L.include_all)}</label>
+    <div class="row-actions"><button id="copy-all">${esc(L.copy_all)}</button><button id="reset" class="ghost">${esc(L.reset)}</button><span id="copy-all-msg" class="copied"></span></div><pre id="out" hidden></pre></div>`;
+  document.getElementById("copy-all").addEventListener("click",()=>{const t=buildAll(),o=document.getElementById("out");o.textContent=t;o.hidden=false;copyText(t,document.getElementById("copy-all-msg"))});
+  document.getElementById("reset").addEventListener("click",()=>{if(!confirm(L.reset_confirm))return;state={};save();renderAll()});
+  document.getElementById("jump-export").addEventListener("click",()=>document.getElementById("export").scrollIntoView({behavior:"smooth"}));
+}
+
+function buildAll(){
+  const all=document.getElementById("all-rows").checked;
+  const lines=[`${L.reply_head} ${DATA.meta.title} (${DATA.meta.file})`,""];
+  if(DATA.decisions){
+    const rows=DATA.decisions.entries.filter(d=>{const s=get(d.id);return s.choice||s.comment||all});
+    if(rows.length){lines.push(`## ${blockTitle("decisions")}`);rows.forEach(d=>lines.push(decisionPrompt(d),""))}
+  }
+  [["items",x=>x.title],["agree_list",x=>x.title],["status_table",x=>x.title]].forEach(([k,label])=>{
+    if(!DATA[k])return;
+    const rows=DATA[k].entries.filter(x=>{const s=get(x.id);return s.verdict||s.comment||all});
+    if(!rows.length)return;
+    lines.push(`## ${blockTitle(k)}`);
+    rows.forEach(x=>{const s=get(x.id);lines.push(`- ${x.id} ${label(x)}: ${s.verdict?L.answer[s.verdict]:L.unchecked}${s.comment?` — ${s.comment}`:""}`)});
+    lines.push("");
+  });
+  lines.push(L.reply_tail);
+  return lines.join("\n");
+}
+
+function updateProgress(){
+  const ids=[...(DATA.decisions?DATA.decisions.entries.map(d=>[d.id,"choice"]):[]),...["items","agree_list"].flatMap(k=>DATA[k]?DATA[k].entries.map(e=>[e.id,"verdict"]):[])];
+  const done=ids.filter(([id,k])=>state[id]&&state[id][k]).length;
+  document.getElementById("p-count").textContent=done;
+  document.getElementById("p-total").textContent=ids.length;
+  document.getElementById("p-bar").style.width=(ids.length?done/ids.length*100:0)+"%";
+}
+
+function renderAll(){secN=0;renderShell();renderSummary();renderGlossary();renderFlow();renderDecisions();renderItems();renderAgree();renderStatus();renderInfo();renderExport();updateProgress()}
+renderAll();
+</script>
+</body>
+</html>

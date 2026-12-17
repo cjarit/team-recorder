@@ -6,7 +6,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum SettingsTab: String, CaseIterable {
-    case overview, recording, transcription, calendars
+    case overview, general, transcription, calendars
 }
 
 enum UpdateCheckState: Equatable {
@@ -58,7 +58,9 @@ final class SettingsModel: ObservableObject {
     var isRecording: Bool { status?.state == "recording" }
 
     var appVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        return (info?["TRPrerelease"] as? String).map { "\(version) \($0)" } ?? version
     }
 
     init() {
@@ -351,9 +353,9 @@ private struct SettingsRootView: View {
                 .tabItem { Label("Overview", systemImage: "waveform") }
                 .tag(SettingsTab.overview)
             GeneralTab(model: model)
-                .tabItem { Label("Recording", systemImage: "record.circle") }
-                .tag(SettingsTab.recording)
-            TranscriptionTab()
+                .tabItem { Label("General", systemImage: "gearshape") }
+                .tag(SettingsTab.general)
+            TranscriptionTab(model: model)
                 .tabItem { Label("Transcription", systemImage: "text.quote") }
                 .tag(SettingsTab.transcription)
             CalendarsTab(model: model, navigator: navigator)
@@ -397,6 +399,14 @@ private struct StatusDot: View {
 private struct OverviewTab: View {
     @ObservedObject var model: SettingsModel
     @State private var showDetails = false
+    @State private var showPermissions = false
+    @AppStorage(HandoffQueue.engineKey) private var engine = ""
+
+    private var permissionsOK: Bool {
+        model.screen == .granted && model.mic == .granted && (model.calendar == .granted || model.calendar == .skipped)
+    }
+
+    private var diskLow: Bool { (model.diskFreeGB ?? .infinity) < SettingsModel.diskWarnGB }
 
     var body: some View {
         Form {
@@ -407,44 +417,8 @@ private struct OverviewTab: View {
                         Text(err).foregroundStyle(.red).multilineTextAlignment(.trailing)
                     }
                 }
-                LabeledContent("Free space") { diskText }
-                Button(model.watcherRunning ? "Pause Watching" : "Start Watching") { model.toggleWatcher() }
-            }
-            Section {
-                permissionRow("Screen Recording", model.screen, pane: "Privacy_ScreenCapture") {
-                    Button("Request Access") {
-                        PermissionChecker.requestScreenRecording()
-                        model.refresh()
-                    }
-                }
-                permissionRow("Microphone", model.mic, pane: "Privacy_Microphone") {
-                    if model.mic == .undetermined {
-                        Button("Allow…") { PermissionChecker.requestMicrophone { _ in model.refresh() } }
-                    }
-                }
-                permissionRow("Calendar", model.calendar, pane: "Privacy_Calendars") {
-                    if model.calendar == .undetermined {
-                        Button("Allow…") { PermissionChecker.requestCalendar { _ in model.refresh() } }
-                    }
-                }
-                if model.calendar != .granted {
-                    Toggle("Skip — my organisation blocks calendar", isOn: Binding(
-                        get: { PermissionChecker.calendarSkipped },
-                        set: {
-                            PermissionChecker.calendarSkipped = $0
-                            model.refresh()
-                        }))
-                }
-            } header: {
-                Text("Permissions")
-            } footer: {
-                if model.screen != .granted { Text("Changing Screen Recording requires relaunching Team Recorder.") }
-            }
-            Section("Last recording") {
-                LabeledContent("Name") { Text(lastName).multilineTextAlignment(.trailing) }
-                LabeledContent("Saved") { Text(lastSaved) }
-                Button("Show in Finder") { model.showLastRecording() }
-                    .disabled(last == nil)
+                if diskLow { LabeledContent("Free space") { diskText } }
+                Button(model.watcherRunning ? "Pause Auto-record" : "Resume Auto-record") { model.toggleWatcher() }
             }
             if model.isRecording {
                 Section("Live levels") {
@@ -452,12 +426,66 @@ private struct OverviewTab: View {
                     levelRow("My mic", db: model.levels?.micRms, off: model.levels?.micEnabled == false)
                 }
             }
+            Section("Last recording") {
+                LabeledContent("Name") { Text(lastName).multilineTextAlignment(.trailing) }
+                LabeledContent("Saved") { Text(lastSaved) }
+                Button("Show in Finder") { model.showLastRecording() }
+                    .disabled(last == nil)
+            }
+            if HandoffQueue.enabled {
+                Section("Transcripts") {
+                    LabeledContent("Queue") { Text(queueText).multilineTextAlignment(.trailing) }
+                    Button("Open Transcripts Folder") { HandoffQueue.openNotesFolder() }
+                }
+            }
+            Section {
+                DisclosureGroup(isExpanded: Binding(
+                    get: { showPermissions || !permissionsOK },
+                    set: { showPermissions = $0 })) {
+                    permissionRow("Screen Recording", model.screen, pane: "Privacy_ScreenCapture") {
+                        Button("Request Access") {
+                            PermissionChecker.requestScreenRecording()
+                            model.refresh()
+                        }
+                    }
+                    permissionRow("Microphone", model.mic, pane: "Privacy_Microphone") {
+                        if model.mic == .undetermined {
+                            Button("Allow…") { PermissionChecker.requestMicrophone { _ in model.refresh() } }
+                        }
+                    }
+                    permissionRow("Calendar", model.calendar, pane: "Privacy_Calendars") {
+                        if model.calendar == .undetermined {
+                            Button("Allow…") { PermissionChecker.requestCalendar { _ in model.refresh() } }
+                        }
+                    }
+                    if model.calendar != .granted {
+                        Toggle("Skip — my organisation blocks calendar", isOn: Binding(
+                            get: { PermissionChecker.calendarSkipped },
+                            set: {
+                                PermissionChecker.calendarSkipped = $0
+                                model.refresh()
+                            }))
+                    }
+                } label: {
+                    LabeledContent("Permissions") {
+                        StatusDot(text: permissionsOK ? "All granted" : "Needs attention",
+                                  color: permissionsOK ? .green : .orange)
+                    }
+                }
+            } footer: {
+                if model.screen != .granted { Text("Changing Screen Recording requires relaunching Team Recorder.") }
+            }
             Section {
                 DisclosureGroup("Details", isExpanded: $showDetails) {
                     LabeledContent("Version") { Text(model.appVersion) }
-                    LabeledContent("Watcher") { watcherText }
+                    LabeledContent("Free space") { diskText }
+                    LabeledContent("Auto-record process") { watcherText }
                     LabeledContent("State") { Text(stateText).multilineTextAlignment(.trailing) }
                     LabeledContent("Recorder") { binaryText }
+                    Picker("Transcribe with", selection: $engine) {
+                        Text("This app").tag(HandoffQueue.engineBuiltin)
+                        Text("MeetingTranscriber app (old)").tag("")
+                    }
                     HStack {
                         Button("Check for Updates") { model.checkForUpdates() }
                             .disabled(model.update == .checking)
@@ -466,10 +494,24 @@ private struct OverviewTab: View {
                     }
                     Button("Recover Recorder…") { model.recover() }
                     Button("Open Setup Guide…") { SetupWindowController.shared.show() }
+                    Button("Uninstall Team Recorder…") { StatusBarController.confirmUninstall() }
                 }
             }
         }
         .formStyle(.grouped)
+    }
+
+    private var queueText: String {
+        guard let queue = HandoffQueue.shared.summary else { return "Nothing waiting" }
+        var parts: [String] = []
+        if queue.pausedForRecording {
+            parts.append("Paused while recording")
+        } else if let title = queue.transcribingTitle {
+            parts.append("Transcribing: \(title)")
+        }
+        if queue.waitingCount > 0 { parts.append("\(queue.waitingCount) waiting") }
+        if !queue.failed.isEmpty { parts.append("\(queue.failed.count) failed") }
+        return parts.isEmpty ? "Nothing waiting" : parts.joined(separator: " · ")
     }
 
     private var summary: some View {
@@ -477,7 +519,7 @@ private struct OverviewTab: View {
             if let err = model.launchError, !model.watcherRunning {
                 Text(err).foregroundStyle(.red).multilineTextAlignment(.trailing)
             } else if !model.watcherRunning {
-                StatusDot(text: "Paused", color: .secondary)
+                StatusDot(text: "Auto-record is off", color: .secondary)
             } else if model.isRecording {
                 StatusDot(text: model.status?.meetingName.flatMap { $0.isEmpty ? nil : "Recording — \($0)" } ?? "Recording", color: .red)
             } else if model.status?.state == "waiting" {
@@ -639,7 +681,7 @@ private struct GeneralTab: View {
                 Text("Audio")
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Changing a setting here restarts the watcher.")
+                    Text("Changing a setting here restarts auto-record.")
                     if model.isRecording { Text("Change after the current recording") }
                 }
             }
@@ -649,34 +691,34 @@ private struct GeneralTab: View {
 }
 
 private struct TranscriptionTab: View {
+    @ObservedObject var model: SettingsModel
     @AppStorage(HandoffQueue.enabledKey) private var enabled = false
     @AppStorage(HandoffQueue.engineKey) private var engine = ""
-    @AppStorage(HandoffQueue.modelKey) private var model = HandoffQueue.defaultModel
+    @AppStorage(HandoffQueue.modelKey) private var variant = HandoffQueue.defaultModel
     @AppStorage(HandoffQueue.languageKey) private var language = HandoffQueue.defaultLanguage
     @AppStorage(HandoffQueue.commandKey) private var command = ""
+    @AppStorage(HandoffQueue.notesDirKey) private var notesDirSetting = ""
     @State private var models: [String] = []
+    @State private var importNote = ""
+    @State private var backupSize = ""
 
     private var builtin: Bool { engine == HandoffQueue.engineBuiltin }
+    private var tracksDir: URL { model.recordingDir.appendingPathComponent("Tracks", isDirectory: true) }
 
     var body: some View {
         Form {
             Section {
                 Toggle("Transcribe recordings", isOn: $enabled)
-                Picker("Transcribe with", selection: $engine) {
-                    Text("This app").tag(HandoffQueue.engineBuiltin)
-                    Text("MeetingTranscriber app").tag("")
-                }
-                .disabled(!enabled)
             } footer: {
                 Text(builtin
-                     ? "After each recording of 3 minutes or more, Team Recorder writes a transcript with speakers to Documents › Meeting Notes. Everything runs on this Mac."
-                     : "After each recording of 3 minutes or more, MeetingTranscriber transcribes it on this Mac and Claude writes Thai notes to Documents › Meeting Notes. Needs MeetingTranscriber and the Claude CLI.")
+                     ? "After each recording of 3 minutes or more, Team Recorder writes a transcript with speakers. Everything runs on this Mac."
+                     : "Using the MeetingTranscriber app, which also writes notes with Claude. To switch to this app: Overview › Details › Transcribe with.")
             }
             if builtin {
                 Section {
-                    Picker("Speech model", selection: $model) {
+                    Picker("Speech model", selection: $variant) {
                         ForEach(models, id: \.self) { Text(Self.modelLabel($0)).tag($0) }
-                        if !models.contains(model) { Text("Not installed").tag(model) }
+                        if !models.contains(variant) { Text("Not installed").tag(variant) }
                     }
                     Picker("Language", selection: $language) {
                         Text("Thai").tag("th")
@@ -691,14 +733,40 @@ private struct TranscriptionTab: View {
                          : "Large v3 is the tested default. Turbo is about 10% faster.")
                 }
                 Section {
+                    LabeledContent("Transcripts folder") {
+                        HStack {
+                            Text(HandoffQueue.notesDir.path)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                                .foregroundStyle(.secondary)
+                            Button("Change…") { chooseNotesFolder() }
+                            Button("Show") { HandoffQueue.openNotesFolder() }
+                        }
+                    }
+                    LabeledContent("Multi-track backups") {
+                        HStack {
+                            Text(backupSize).foregroundStyle(.secondary)
+                            Button("Show") { NSWorkspace.shared.open(FileManager.default.fileExists(atPath: tracksDir.path) ? tracksDir : model.recordingDir) }
+                        }
+                    }
+                } header: {
+                    Text("Files")
+                } footer: {
+                    Text("Each recording keeps a two-track copy (others and your mic) in Recordings › Tracks, about 30 MB per hour. Team Recorder never deletes it.")
+                }
+                Section {
                     LabeledContent("Run a script") {
                         HStack {
                             Text(command.isEmpty ? "None" : URL(fileURLWithPath: command).lastPathComponent)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                                 .foregroundStyle(.secondary)
+                                .help(command)
                             Button("Choose…") { chooseCommand() }
-                            if !command.isEmpty { Button("Clear") { command = "" } }
+                            if !command.isEmpty {
+                                Button("Show") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: command)]) }
+                                Button("Clear") { command = "" }
+                            }
                         }
                     }
                 } header: {
@@ -710,12 +778,34 @@ private struct TranscriptionTab: View {
                     Button("Transcribe a File…") { chooseFile() }
                         .disabled(!enabled)
                 } footer: {
-                    Text("Adds an audio file to the queue. The transcript goes to Documents › Meeting Notes.")
+                    Text(importNote.isEmpty ? "Adds an audio file to the queue." : importNote)
                 }
             }
         }
         .formStyle(.grouped)
-        .onAppear { models = HandoffQueue.installedModels() }
+        .onAppear {
+            models = HandoffQueue.installedModels()
+            backupSize = Self.folderSize(tracksDir)
+        }
+    }
+
+    private static func folderSize(_ dir: URL) -> String {
+        let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+        let bytes = files.reduce(0) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) }
+        let size = ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+        return files.isEmpty ? "None yet" : "\(files.count) \(files.count == 1 ? "file" : "files") · \(size)"
+    }
+
+    private func chooseNotesFolder() {
+        NSApp.activate(ignoringOtherApps: true)
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.canCreateDirectories = true
+        panel.directoryURL = HandoffQueue.notesDir
+        panel.prompt = "Choose"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        notesDirSetting = url.path
     }
 
     private static func modelLabel(_ variant: String) -> String {
@@ -745,7 +835,9 @@ private struct TranscriptionTab: View {
         panel.allowedContentTypes = [.audio, .movie]
         panel.prompt = "Transcribe"
         guard panel.runModal() == .OK else { return }
-        for url in panel.urls { HandoffQueue.shared.enqueueFile(url) }
+        let added = panel.urls.filter { HandoffQueue.shared.enqueueFile($0) }.count
+        importNote = added == 0 ? "Already in the queue."
+            : "\(added) \(added == 1 ? "file" : "files") added. See progress from the menu bar icon."
     }
 }
 
@@ -781,7 +873,7 @@ private struct CalendarsTab: View {
                     Text(model.calendar == .skipped
                          ? "Calendar access is skipped, so recordings are named \"Teams Meeting\"."
                          : "Calendar access is needed to name recordings after your meetings.")
-                    Button("Go to Permissions") { navigator.tab = .overview }
+                    Button("Go to Overview") { navigator.tab = .overview }
                 }
             }
         }

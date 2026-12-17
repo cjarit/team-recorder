@@ -190,7 +190,7 @@ final class SetupWindowController: NSWindowController, NSWindowDelegate {
         guard PermissionChecker.screenRecording() == .granted else {
             showSetupAlert(
                 title: "Screen Recording Required",
-                message: "Grant Screen Recording permission and relaunch Team Recorder before starting the watcher."
+                message: "Grant Screen Recording permission and relaunch Team Recorder before auto-record can start."
             )
             currentStep = 0
             refreshStep()
@@ -381,7 +381,7 @@ final class SetupWindowController: NSWindowController, NSWindowDelegate {
             case .notRun, .running:
                 statusText.stringValue = "Checking calendar access…"
             case .verified:
-                statusText.stringValue = "Calendar bridge ready — recordings will use meeting titles."
+                statusText.stringValue = "Calendar connected — recordings will use meeting titles."
             case .warning:
                 statusText.stringValue = "Calendar permission not granted. Recordings will be named \"Teams Meeting\"."
             }

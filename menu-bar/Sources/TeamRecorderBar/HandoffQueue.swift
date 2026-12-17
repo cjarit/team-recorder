@@ -55,6 +55,19 @@ final class HandoffQueue {
         var activeCount: Int
         var activeNote: String?
         var failed: [HandoffItem]
+        var transcribingTitle: String?
+        var waitingCount: Int
+        var pausedForRecording: Bool
+    }
+
+    static func plainError(_ raw: String) -> String {
+        if raw.contains("model not installed") { return "Speech model not found. Check Settings › Transcription." }
+        if raw.contains("transcriber missing") { return "Transcriber is missing. Reinstall Team Recorder." }
+        if raw.contains("recording file not found") { return "The recording file was moved or deleted." }
+        if raw.contains("command not found") { return "Script not found. Choose it again in Settings › Transcription." }
+        if raw.contains("command exit") { return "The transcript is saved, but the script after it failed." }
+        if raw.hasPrefix("transcriber exit") { return "Couldn't transcribe this recording." }
+        return raw
     }
 
     private(set) var items: [HandoffItem] = []
@@ -78,7 +91,11 @@ final class HandoffQueue {
         let active = items.filter { $0.state != .done && $0.state != .failed }
         let failed = items.filter { $0.state == .failed && Date().timeIntervalSince($0.updatedAt) < 24 * 3600 }
         guard !active.isEmpty || !failed.isEmpty else { return nil }
-        return Summary(activeCount: active.count, activeNote: active.compactMap(\.lastError).first, failed: failed)
+        let transcribing = active.first { if case .transcribing = $0.state { return true } else { return false } }
+        return Summary(activeCount: active.count, activeNote: active.compactMap(\.lastError).first.map(Self.plainError),
+                       failed: failed, transcribingTitle: transcribing?.title,
+                       waitingCount: active.count - (transcribing == nil ? 0 : 1),
+                       pausedForRecording: Self.isRecording && !active.isEmpty)
     }
 
     func retry(path: String) {
@@ -100,8 +117,10 @@ final class HandoffQueue {
         UserDefaults.standard.string(forKey: "handoffAPIBase") ?? "http://127.0.0.1:9876"
     }
 
-    private static var notesDir: URL {
-        if let custom = UserDefaults.standard.string(forKey: "handoffNotesDir") {
+    static let notesDirKey = "handoffNotesDir"
+
+    static var notesDir: URL {
+        if let custom = UserDefaults.standard.string(forKey: notesDirKey) {
             return URL(fileURLWithPath: (custom as NSString).expandingTildeInPath, isDirectory: true)
         }
         return FileManager.default.homeDirectoryForCurrentUser
@@ -140,8 +159,9 @@ final class HandoffQueue {
         NSLog("[TeamRecorderBar] handoff: queued %@", URL(fileURLWithPath: path).lastPathComponent)
     }
 
-    func enqueueFile(_ url: URL) {
-        guard Self.enabled, !items.contains(where: { $0.path == url.path }) else { return }
+    @discardableResult
+    func enqueueFile(_ url: URL) -> Bool {
+        guard Self.enabled, !items.contains(where: { $0.path == url.path }) else { return false }
         let created = (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? Date()
         let format = DateFormatter()
         format.locale = Locale(identifier: "en_US_POSIX")
@@ -152,6 +172,12 @@ final class HandoffQueue {
                                  attempts: 0, lastError: nil, addedAt: now, updatedAt: now))
         save()
         tick()
+        return true
+    }
+
+    static func openNotesFolder() {
+        try? FileManager.default.createDirectory(at: notesDir, withIntermediateDirectories: true)
+        NSWorkspace.shared.open(notesDir)
     }
 
     static func installedModels() -> [String] {
@@ -380,18 +406,20 @@ final class HandoffQueue {
         }
         update(item.path) { $0.state = .done; $0.lastError = nil }
         save()
-        notify?("Transcript saved: \(item.title)", txt.path)
         await runCommand(item, transcript: txt.path)
     }
 
     private func runCommand(_ item: HandoffItem, transcript: String) async {
         let raw = (UserDefaults.standard.string(forKey: Self.commandKey) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !raw.isEmpty else { return }
+        guard !raw.isEmpty else {
+            notify?("Transcript ready: \(item.title)", transcript)
+            return
+        }
         let command = (raw as NSString).expandingTildeInPath
         guard FileManager.default.fileExists(atPath: command) else {
             update(item.path) { $0.lastError = "after-transcript command not found" }
             save()
-            notify?("After-transcript command not found: \(item.title)", transcript)
+            notify?("Transcript ready: \(item.title). The script to run after it was not found.", transcript)
             return
         }
         let args = [transcript, item.title, item.start, item.path]
@@ -403,7 +431,7 @@ final class HandoffQueue {
         guard status != 0 else { return }
         update(item.path) { $0.lastError = "after-transcript command exit \(status)" }
         save()
-        notify?("After-transcript command failed: \(item.title)", transcript)
+        notify?("Transcript ready: \(item.title). The script after it failed.", transcript)
     }
 
     nonisolated(unsafe) private static var running: Process?
@@ -558,7 +586,8 @@ final class HandoffQueue {
         save()
         NSLog("[TeamRecorderBar] handoff: %@", message)
         if let item = items.first(where: { $0.path == path }), item.state == .failed {
-            notify?("\(Self.builtinEngine ? "Transcript" : "Meeting notes") failed: \(item.title) — \(message)", path)
+            notify?(Self.builtinEngine ? "Couldn't transcribe \(item.title). \(Self.plainError(message))"
+                                       : "Meeting notes failed: \(item.title) — \(message)", path)
         }
     }
 

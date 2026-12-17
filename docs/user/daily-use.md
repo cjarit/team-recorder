@@ -25,30 +25,28 @@ The popover is the daily surface. It shows one of these states:
 |-------|--------------|-----------------|
 | **Recording** | Meeting name, elapsed time, and two live level bars: **Others** (the people on the call) and **My mic** (your voice) | **Stop Recording** |
 | **Ready** | "Recording starts when you join a Teams meeting." | **Start Recording Now** — start immediately without waiting for Teams detection |
-| **Paused** | "Meetings won't be recorded." | **Start Watching** |
+| **Paused** | "Meetings won't be recorded." | **Resume Auto-record** |
 | **Error** | The reason, or "Recorder Stopped Responding" when the status is stale | **Recover Recorder…** — clears a stuck state after a crash or stuck stop (the current file may be incomplete) |
 
 Below the state card: **Last Recording** (click to reveal the file in Finder), the three **Permissions** rows (click **Allow…** to fix one), **Open Recordings Folder**, **Settings…**, and **Quit Team Recorder**.
 
 **Reading the level bars:** if **Others** moves but **My mic** stays flat, your voice is not being captured. "My mic: off" means *Record my voice* is switched off (see General below). "not captured" means the mic is silent or unavailable. If the mic is not captured for 60 seconds during a recording you also get one notification: "Your mic isn't being captured — others' voices are still recorded".
 
-## Right-click the icon: the 5-item menu
+## Right-click the icon: the 3-item menu
 
 | Item | What it does |
 |------|--------------|
 | **Settings…** | Opens the main window (below) |
-| **Pause Watching / Start Watching** | Stop or resume watching for meetings (nothing is recorded while paused) |
-| **Setup Guide…** | Re-run the permission setup if something is wrong |
-| **Uninstall Team Recorder…** | Moves the app to the Trash and stops the watcher; recordings and settings are kept |
+| **Pause Auto-record / Resume Auto-record** | Stop or resume automatic recording (nothing is recorded while paused). Also in the popover while Ready |
 | **Quit** | Quit the app (a watcher the app started stops with it) |
 
 ## The main window (Settings…)
 
 | Tab | What is in it |
 |-----|---------------|
-| **Overview** | One status line (Ready, Recording, Paused), free disk space, **Pause Watching / Start Watching**, the three permissions (a button appears only when one is not granted, plus a switch to skip Calendar if your organization blocks it), last recording (**Show in Finder**). **Details** holds the version, technical state, **Check for Updates**, **Recover Recorder…** and **Open Setup Guide…** |
-| **Recording** | **Recordings folder** (**Change…**), **Launch at Login** (requires the app in `/Applications/`), **Notify when a recording is saved**. Audio group: **Microphone** (Auto = system default, or pick a device), **Record my voice** (switch off to record system audio only), and the current speakers (read-only) |
-| **Transcription** | **Transcribe recordings**, which transcriber to use, model and language, an optional script to run after each transcript, and **Transcribe a File…** |
+| **Overview** | One status line (Ready, Recording, Auto-record is off), **Pause Auto-record / Resume Auto-record**, last recording (**Show in Finder**), the transcript queue, the three permissions (one collapsed row when all are granted; buttons appear only when one is not). **Details** holds the version, free space, technical state, **Check for Updates**, **Recover Recorder…**, **Open Setup Guide…** and **Uninstall Team Recorder…** |
+| **General** | **Recordings folder** (**Change…**), **Launch at Login** (requires the app in `/Applications/`), **Notify when a recording is saved**. Audio group: **Microphone** (Auto = system default, or pick a device), **Record my voice** (switch off to record system audio only), and the current speakers (read-only) |
+| **Transcription** | **Transcribe recordings**, speech model and language, transcripts folder, multi-track backups, an optional script to run after each transcript, and **Transcribe a File…** |
 | **Calendars** | Which calendars are used to name recordings (**Select All**, **Refresh events**) |
 
 Changing something in Audio restarts the watcher for you. The folder, Microphone and Record my voice controls are locked while a recording is in progress ("Change after the current recording").

@@ -21,7 +21,7 @@ enum LaunchError {
             let detail = stderr.isEmpty ? "(no output)" : stderr.prefix(400).description
             return "Watcher crashed immediately (exit \(code)):\n\(detail)"
         case .launchFailed(let reason):
-            return "Failed to launch watcher:\n\(reason)"
+            return "Auto-record could not start:\n\(reason)"
         }
     }
 }

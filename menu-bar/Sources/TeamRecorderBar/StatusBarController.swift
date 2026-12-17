@@ -66,7 +66,7 @@ class StatusBarController {
         menu.addItem(titleItem)
 
         launchWarningItem = NSMenuItem(
-            title: "Can't start watcher — Show details…",
+            title: "Can't start auto-record — Show details…",
             action: #selector(showLaunchWarning),
             keyEquivalent: ""
         )
@@ -91,7 +91,7 @@ class StatusBarController {
         menu.addItem(openItem)
 
         toggleItem = NSMenuItem(
-            title: "Pause Watching",
+            title: "Pause Auto-record",
             action: #selector(toggleWatcher),
             keyEquivalent: ""
         )
@@ -99,25 +99,7 @@ class StatusBarController {
         toggleItem.image = Self.menuSymbol("eye")
         menu.addItem(toggleItem)
 
-        let setupItem = NSMenuItem(
-            title: "Setup Guide…",
-            action: #selector(openSetupGuide),
-            keyEquivalent: ""
-        )
-        setupItem.target = self
-        setupItem.image = Self.menuSymbol("questionmark.circle")
-        menu.addItem(setupItem)
-
         menu.addItem(.separator())
-
-        let uninstallItem = NSMenuItem(
-            title: "Uninstall Team Recorder…",
-            action: #selector(uninstallApp),
-            keyEquivalent: ""
-        )
-        uninstallItem.target = self
-        uninstallItem.image = Self.menuSymbol("trash")
-        menu.addItem(uninstallItem)
 
         menu.addItem(NSMenuItem(
             title: "Quit",
@@ -192,6 +174,7 @@ class StatusBarController {
             showLaunchError:   closingPopover { [weak self] in self?.showLaunchWarning() },
             openLastRecording: closingPopover { [weak self] in self?.openLastRecording() },
             openFolder:        closingPopover { [weak self] in self?.openRecordingsFolder() },
+            openTranscripts:   closingPopover { MainActor.assumeIsolated { HandoffQueue.openNotesFolder() } },
             openPermission:    { [weak self] pane in
                 self?.popover.performClose(nil)
                 self?.openPrefPane(pane.rawValue)
@@ -219,7 +202,7 @@ class StatusBarController {
             }
         }
         var savedTime: String?
-        if let savedAt = s?.lastSavedAt, savedAt.count >= 16 {
+        if let savedAt = (s?.shownLastRecording ?? RecorderStatus.rememberedLastRecording)?.savedAt, savedAt.count >= 16 {
             savedTime = String(savedAt.dropFirst(11).prefix(5))
         }
         return PopoverSnapshot(
@@ -264,10 +247,10 @@ class StatusBarController {
         }
     }
 
-    @objc private func uninstallApp() {
+    static func confirmUninstall() {
         let alert = NSAlert()
         alert.messageText = "Uninstall Team Recorder?"
-        alert.informativeText = "The app will be moved to the Trash and the watcher stopped.\n\n"
+        alert.informativeText = "The app will be moved to the Trash and auto-record stopped.\n\n"
             + "Your recordings and settings are kept. macOS permissions stay listed in "
             + "System Settings → Privacy & Security until you remove them yourself."
         alert.alertStyle = .warning
@@ -449,7 +432,7 @@ class StatusBarController {
         guard let s else {
             statusLine.title = WatcherManager.shared.isRunning
                 ? "Watcher running — no status yet"
-                : "Idle — watcher not running"
+                : "Auto-record is off"
             statusLine.image = Self.statusSymbol("waveform.circle", color: nil)
             return
         }
@@ -498,7 +481,7 @@ class StatusBarController {
             toggleItem.image     = Self.menuSymbol("eye")
             toggleItem.isEnabled = false
         } else {
-            toggleItem.title     = running ? "Pause Watching" : "Start Watching"
+            toggleItem.title     = running ? "Pause Auto-record" : "Resume Auto-record"
             toggleItem.image     = Self.menuSymbol(running ? "eye.slash" : "eye")
             toggleItem.isEnabled = true
         }
@@ -521,7 +504,7 @@ class StatusBarController {
     @objc private func showLaunchWarning() {
         guard let error = WatcherManager.shared.lastLaunchError else { return }
         let alert = NSAlert()
-        alert.messageText = "Team Recorder — Can't start watcher"
+        alert.messageText = "Team Recorder — Can't start auto-record"
         alert.informativeText = error.userDescription
         alert.alertStyle = .warning
         alert.addButton(withTitle: "Run Setup Guide")
@@ -633,10 +616,6 @@ class StatusBarController {
     }
 
     // MARK: — Setup Guide & window
-
-    @objc private func openSetupGuide() {
-        SetupWindowController.shared.show()
-    }
 
     @objc private func openSettingsWindow() {
         popover.performClose(nil)

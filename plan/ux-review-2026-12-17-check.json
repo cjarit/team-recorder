@@ -1,0 +1,362 @@
+{
+ "meta": {
+  "title": "ตรวจ UX/UI ของ Team Recorder ทั้งแอป",
+  "subtitle": "ก่อนแก้รอบเดียว — 17 ธ.ค. 2026",
+  "source": "menu-bar/Sources/TeamRecorderBar + ภาพหน้าจอ 3 ภาพ",
+  "language": "th"
+ },
+ "summary": {
+  "stats": [
+   {
+    "value": 15,
+    "label": "จุดที่เสนอแก้",
+    "tone": "accent"
+   },
+   {
+    "value": 5,
+    "label": "เรื่องที่คุณต้องเลือก",
+    "tone": "warn"
+   },
+   {
+    "value": 4,
+    "label": "จุดที่กระทบการใช้ทุกวัน",
+    "tone": "bad"
+   }
+  ],
+  "bar": {
+   "title": "จุดที่เสนอแก้ตามน้ำหนัก",
+   "segments": [
+    {
+     "value": 4,
+     "label": "สูง 4",
+     "tone": "high"
+    },
+    {
+     "value": 8,
+     "label": "กลาง 8",
+     "tone": "med"
+    },
+    {
+     "value": 3,
+     "label": "ต่ำ 3",
+     "tone": "low"
+    }
+   ]
+  },
+  "callouts": [
+   {
+    "title": "ขอบเขตของการตรวจ",
+    "body": "ตรวจจากโค้ดทุกหน้าจอและภาพหน้าจอ 3 ภาพ (Status เดิม, Overview, Transcription) ยังไม่ได้เห็นด้วยตา: popover, แท็บ Recording, แท็บ Calendars, Setup Guide, โหมดสว่าง จุดที่อ้างจากโค้ดอย่างเดียวอาจดูต่างจากที่คิดเมื่อเปิดจริง",
+    "tone": "warn"
+   },
+   {
+    "title": "ไม่ได้เสนอ",
+    "body": "ภาษาของ UI (ตอนนี้เป็นอังกฤษทั้งหมด) และหน้าตาไอคอนบนแถบเมนู ไม่อยู่ในรอบนี้ ถ้าต้องการให้เพิ่ม เขียนในช่องความเห็นได้",
+    "tone": "info"
+   }
+  ]
+ },
+ "flow": {
+  "steps": [
+   {
+    "title": "1 · คุณเลือก",
+    "body": "5 เรื่องด้านล่าง และติ๊กจุดที่ไม่เห็นด้วย",
+    "kind": "owner"
+   },
+   {
+    "title": "2 · แก้รอบเดียว",
+    "body": "ทุกจุดที่ผ่าน บน branch v3-transcription",
+    "kind": "work"
+   },
+   {
+    "title": "3 · คุณดูภาพจริง",
+    "body": "ผมขอภาพหน้าจอทุกหน้าที่แก้ ก่อนนับว่าเสร็จ",
+    "kind": "owner"
+   }
+  ]
+ },
+ "decisions": {
+  "entries": [
+   {
+    "id": "DEC-1",
+    "title": "คำว่า Watching / Watcher",
+    "context": "แอปใช้คำนี้ 6 ที่: Pause Watching, Start Watching, Can't Start Watcher, Watcher Not Configured, เมนู \"Can't start watcher — Show details…\" และแถว Watcher ใน Details ผู้ใช้คือ designer ที่ไม่รู้ว่า watcher คืออะไร",
+    "what_happens": "เปลี่ยนคำบนปุ่ม เมนู popover และคู่มือทั้งหมดให้เป็นคำเดียวกัน",
+    "options": [
+     {
+      "value": "auto",
+      "label": "Auto-record",
+      "example": "ปุ่ม \"Pause Auto-record\" / \"Resume Auto-record\" · สถานะ \"Auto-record is off\" · ข้อผิดพลาด \"Can't start auto-record\"",
+      "recommended": true
+     },
+     {
+      "value": "switch",
+      "label": "สวิตช์ \"Record meetings automatically\"",
+      "example": "แทนปุ่มด้วยสวิตช์เปิดปิดใน Overview และ popover · สถานะ Paused = สวิตช์ปิด"
+     },
+     {
+      "value": "keep",
+      "label": "คงคำเดิม",
+      "example": "Pause Watching / Start Watching"
+     }
+    ],
+    "tension": "สวิตช์ตรงกับความหมายที่สุด แต่ปุ่มใน popover ตอน Paused ต้องเด่นกว่าสวิตช์ เพราะเป็นสถานะที่ทำให้พลาดประชุม"
+   },
+   {
+    "id": "DEC-2",
+    "title": "ลำดับในแท็บ Overview",
+    "context": "ตอนนี้เรียง Status → Permissions → Last recording → Details ภาพหน้าจอแสดงว่า Last recording อยู่ล่างและ Details ตกขอบ",
+    "what_happens": "กำหนดว่าเปิด Settings แล้วเห็นอะไรก่อน",
+    "options": [
+     {
+      "value": "daily",
+      "label": "ตามการใช้ประจำวัน",
+      "example": "Status → Last recording → คิวถอดเสียง → Permissions (ยุบเมื่อปกติ ตาม U-09) → Details",
+      "recommended": true
+     },
+     {
+      "value": "health",
+      "label": "ตามสุขภาพระบบ (แบบเดิม)",
+      "example": "Status → Permissions → Last recording → Details"
+     }
+    ]
+   },
+   {
+    "id": "DEC-3",
+    "title": "ตัวเลือก \"MeetingTranscriber app\" ในแท็บ Transcription",
+    "context": "แถว \"Transcribe with\" มี 2 ตัวเลือก ตัวที่สองคือเส้นทางเดิมที่จะเลิกใช้ ตอนนี้เก็บไว้เป็นทางถอยระหว่างทดสอบ",
+    "what_happens": "กำหนดว่าผู้ใช้เห็นตัวเลือกนี้ไหม",
+    "options": [
+     {
+      "value": "hide",
+      "label": "ซ่อนไว้ใน Details ของ Overview จนกว่าจะลบ",
+      "example": "แท็บ Transcription เหลือ: สวิตช์, Quality, After a transcript is saved, Transcribe a File…",
+      "recommended": true
+     },
+     {
+      "value": "show",
+      "label": "แสดงต่อไปจนผ่านประชุมจริง 5 ครั้ง",
+      "example": "เหมือนภาพหน้าจอตอนนี้"
+     },
+     {
+      "value": "remove",
+      "label": "ลบเลยตอนนี้",
+      "example": "เหลือเส้นทางเดียว ถ้าตัวใหม่มีปัญหาต้องติดตั้งแอปสำรอง"
+     }
+    ],
+    "tension": "ซ่อนแล้วหน้าจอสะอาด แต่ถ้าตัวใหม่พลาดในประชุมจริง คุณต้องจำว่าทางถอยอยู่ใน Details"
+   },
+   {
+    "id": "DEC-4",
+    "title": "ชื่อแท็บ Recording",
+    "context": "แท็บนี้ (เดิมชื่อ General) มี Recordings folder, Launch at Login, Notify when saved และกลุ่ม Audio สองข้อกลางไม่ใช่เรื่องการอัด",
+    "what_happens": "เปลี่ยนชื่อแท็บ หรือย้ายสองข้อนั้น",
+    "options": [
+     {
+      "value": "general",
+      "label": "กลับไปชื่อ General",
+      "example": "Overview · General · Transcription · Calendars",
+      "recommended": true
+     },
+     {
+      "value": "move",
+      "label": "คงชื่อ Recording แล้วย้าย Launch at Login กับ Notify ไป Overview",
+      "example": "Recording เหลือ: โฟลเดอร์ + Audio"
+     },
+     {
+      "value": "keep",
+      "label": "คงไว้ตามตอนนี้",
+      "example": "Recording มีทั้ง 4 กลุ่ม"
+     }
+    ]
+   },
+   {
+    "id": "DEC-5",
+    "title": "ทางเข้า 2 ทาง: คลิกซ้าย (popover) กับคลิกขวา (เมนู)",
+    "context": "คลิกซ้ายได้ popover ที่มี Settings…, Open Recordings Folder, Quit คลิกขวาได้เมนูที่มี Settings…, Pause Watching, Setup Guide…, Uninstall…, Quit คำสั่ง Pause อยู่แค่ในคลิกขวากับ Settings",
+    "what_happens": "กำหนดว่าคำสั่งไหนอยู่ที่ไหน",
+    "options": [
+     {
+      "value": "popover",
+      "label": "popover มีครบที่ใช้บ่อย เมนูคลิกขวาเหลือสั้น",
+      "example": "popover: เพิ่ม Pause · คลิกขวา: Settings…, Pause, Quit · Setup Guide กับ Uninstall ไปอยู่ใน Settings › Details",
+      "recommended": true
+     },
+     {
+      "value": "keep",
+      "label": "คงไว้ตามตอนนี้",
+      "example": "สองทางเข้ามีคำสั่งต่างกันบางส่วน"
+     }
+    ]
+   }
+  ]
+ },
+ "items": {
+  "note": "เรียงตามผลต่อการใช้ประจำวัน ไม่ติ๊ก = แก้ตามที่เสนอ",
+  "entries": [
+   {
+    "id": "U-01",
+    "severity": "high",
+    "title": "แจ้งเตือน 3 ครั้งต่อ 1 ประชุม",
+    "what": "หลังประชุมจบ ระบบแจ้ง \"Saved: …\" ตามด้วย \"Transcript saved: …\" และสคริปต์เขียนบันทึกแจ้ง \"Meeting notes saved\" อีกครั้ง",
+    "fix": "เมื่อมีสคริปต์ตั้งไว้ ไม่แจ้ง \"Transcript saved\" ให้สคริปต์แจ้งตอนจบทีเดียว ถ้าไม่มีสคริปต์ แจ้ง \"Transcript ready: ชื่อประชุม\"",
+    "evidence": "menu-bar/Sources/TeamRecorderBar/HandoffQueue.swift:383, StatusBarController.swift:614",
+    "tag": "แจ้งเตือน",
+    "example": "ประชุม 1 ชั่วโมง ได้แจ้งเตือนตอนจบ, อีกราว 8 นาที และอีกราว 2 นาทีถัดมา"
+   },
+   {
+    "id": "U-02",
+    "severity": "high",
+    "title": "ข้อความผิดพลาดเป็นภาษาเครื่อง",
+    "what": "เมื่อถอดเสียงล้มเหลว popover และแจ้งเตือนแสดงข้อความดิบจากโปรแกรม",
+    "fix": "แปลงเป็นข้อความสั้นที่บอกว่าต้องทำอะไร เช่น \"Couldn't transcribe — Retry\" หรือ \"Speech model not found\" รายละเอียดเทคนิคไปอยู่ใน log",
+    "evidence": "menu-bar/Sources/TeamRecorderBar/HandoffQueue.swift:561, PopoverView.swift:226-232",
+    "tag": "ข้อความ",
+    "example": "\"Transcript failed: Fail Test — transcriber exit 4: ERROR: planted failure\""
+   },
+   {
+    "id": "U-03",
+    "severity": "high",
+    "title": "มองไม่ออกว่ากำลังถอดเสียงอยู่",
+    "what": "popover แสดง \"Transcript waiting for 1 meeting\" พร้อมไอคอนนาฬิกา ทั้งตอนรอคิวและตอนกำลังถอดจริง ไอคอนบนแถบเมนูไม่เปลี่ยน ประชุมยาวใช้เครื่องหนัก 10–40 นาทีโดยไม่มีสัญญาณ",
+    "fix": "แยก 3 สถานะ: \"Transcribing: ชื่อประชุม\" (มีวงหมุน), \"Paused while recording\", \"N meetings waiting\"",
+    "evidence": "menu-bar/Sources/TeamRecorderBar/PopoverView.swift:205-214",
+    "tag": "popover",
+    "example": "ถอดประชุม 291 นาที เครื่องทำงานหนัก 39 นาที popover ขึ้นแค่ \"waiting\""
+   },
+   {
+    "id": "U-04",
+    "severity": "high",
+    "title": "หัวข้อใน popover ยังเขียน \"Meeting Notes\"",
+    "what": "แอปตอนนี้ทำ transcript ไม่ได้เขียนบันทึกเอง แต่หัวข้อส่วนคิวยังเป็น \"Meeting Notes\" และข้อความข้างใต้ขึ้น \"Transcript waiting…\"",
+    "fix": "เปลี่ยนหัวข้อเป็น \"Transcripts\" เมื่อใช้ตัวถอดเสียงในแอป",
+    "evidence": "menu-bar/Sources/TeamRecorderBar/PopoverView.swift:56",
+    "tag": "คำ",
+    "example": "หัวข้อ Meeting Notes แต่แถวข้างใต้พูดถึง Transcript"
+   },
+   {
+    "id": "U-05",
+    "severity": "med",
+    "title": "เปิด transcript จากแอปไม่ได้",
+    "what": "popover มีแถว Last Recording ที่เปิดไฟล์เสียงได้ แต่ไม่มีทางไป transcript หรือโฟลเดอร์ Meeting Notes",
+    "fix": "เพิ่มแถว \"Open Transcripts Folder\" คู่กับ \"Open Recordings Folder\"",
+    "evidence": "menu-bar/Sources/TeamRecorderBar/PopoverView.swift:67",
+    "tag": "popover",
+    "example": "ถอดเสียงเสร็จแล้วต้องเปิด Finder ไปหา Documents › Meeting Notes เอง"
+   },
+   {
+    "id": "U-06",
+    "severity": "med",
+    "title": "กดเลือกไฟล์มาถอดเสียงแล้วไม่มีอะไรตอบกลับ",
+    "what": "ปุ่ม \"Transcribe a File…\" เพิ่มไฟล์เข้าคิวเงียบๆ ในหน้าต่าง Settings ไม่มีข้อความยืนยัน",
+    "fix": "แสดงบรรทัดใต้ปุ่ม เช่น \"2 files added — see progress from the menu bar icon\"",
+    "evidence": "menu-bar/Sources/TeamRecorderBar/SettingsWindowController.swift (TranscriptionTab.chooseFile)",
+    "tag": "Settings"
+   },
+   {
+    "id": "U-07",
+    "severity": "med",
+    "title": "ไม่บอกว่า transcript กับไฟล์สำรองเก็บที่ไหน และโตแค่ไหน",
+    "what": "แท็บ Transcription บอกปลายทางเป็นข้อความในคำอธิบาย เปลี่ยนไม่ได้จากหน้าจอ ส่วนโฟลเดอร์ Tracks/ (ไฟล์ 2 แทร็ก ราว 30 MB ต่อชั่วโมง ไม่ลบเอง) ไม่ถูกพูดถึงเลย",
+    "fix": "เพิ่มแถว \"Transcripts folder\" (Change… / Show in Finder) และบรรทัด \"Multi-track backups: ขนาดรวม — Show in Finder\"",
+    "evidence": "menu-bar/Sources/TeamRecorderBar/HandoffQueue.swift (notesDir), recorder main.swift (kTracksFolder)",
+    "tag": "Settings"
+   },
+   {
+    "id": "U-08",
+    "severity": "med",
+    "title": "ปุ่ม \"Go to Permissions\" พาไปแท็บที่ไม่มีชื่อนั้นแล้ว",
+    "what": "แท็บ Calendars มีปุ่มนี้ ตอนนี้พาไป Overview",
+    "fix": "เปลี่ยนเป็น \"Go to Overview\"",
+    "evidence": "menu-bar/Sources/TeamRecorderBar/SettingsWindowController.swift (CalendarsTab)",
+    "tag": "คำ"
+   },
+   {
+    "id": "U-09",
+    "severity": "med",
+    "title": "Overview แสดงสิทธิ์ 3 แถวตลอด ทั้งที่ popover ซ่อนเมื่อปกติ",
+    "what": "popover แสดงส่วน Permissions เฉพาะเมื่อมีปัญหา แต่ Overview แสดง 3 แถวเขียวเสมอ ดันส่วน Last recording ลงล่าง",
+    "fix": "เมื่อครบทุกสิทธิ์ ยุบเป็นแถวเดียว \"Permissions · All granted\" กดกางได้ เมื่อมีปัญหาจึงกางเองพร้อมปุ่มแก้",
+    "evidence": "menu-bar/Sources/TeamRecorderBar/SettingsWindowController.swift (OverviewTab)",
+    "tag": "Settings",
+    "example": "ภาพหน้าจอ 17 ธ.ค.: เขียว 3 แถว กินพื้นที่กลางหน้า"
+   },
+   {
+    "id": "U-10",
+    "severity": "med",
+    "title": "Free space แสดงตลอด",
+    "what": "พื้นที่ว่าง 510 GB ไม่ใช่สิ่งที่ต้องดูทุกครั้ง แอปเตือนเองเมื่อเหลือน้อยอยู่แล้ว",
+    "fix": "ย้ายไปใน Details และแสดงในส่วนสถานะเฉพาะเมื่อเหลือน้อย",
+    "evidence": "menu-bar/Sources/TeamRecorderBar/SettingsWindowController.swift (OverviewTab)",
+    "tag": "Settings"
+   },
+   {
+    "id": "U-11",
+    "severity": "med",
+    "title": "เลขรุ่นแสดง 2.0.1",
+    "what": "build ที่ติดตั้งคือ v3 แต่ Details ยังขึ้น 2.0.1",
+    "fix": "ขึ้นเลขรุ่นเป็น 3.0.0-beta ระหว่างทดสอบ",
+    "evidence": "menu-bar/Resources/Info.plist",
+    "tag": "รุ่น",
+    "example": "หน้าจอ Status เดิมแสดง Version 2.0.1"
+   },
+   {
+    "id": "U-12",
+    "severity": "med",
+    "title": "Uninstall อยู่ในเมนูคลิกขวา ใกล้ Quit",
+    "what": "คำสั่งลบแอปอยู่ห่างจาก Quit หนึ่งแถว และใช้น้อยมาก",
+    "fix": "ย้ายไป Settings › Overview › Details",
+    "evidence": "menu-bar/Sources/TeamRecorderBar/StatusBarController.swift:113",
+    "tag": "เมนู"
+   },
+   {
+    "id": "U-13",
+    "severity": "low",
+    "title": "เวลาที่บันทึกใน popover หายหลังเปิดแอปใหม่",
+    "what": "ชื่อไฟล์ล่าสุดจำไว้แล้ว (แก้ 17 ธ.ค.) แต่เวลายังอ่านจากค่าที่หายเมื่อเริ่มใหม่",
+    "fix": "ใช้เวลาที่จำไว้ชุดเดียวกับชื่อ",
+    "evidence": "menu-bar/Sources/TeamRecorderBar/StatusBarController.swift:221-232",
+    "tag": "popover"
+   },
+   {
+    "id": "U-14",
+    "severity": "low",
+    "title": "ชื่อสคริปต์ไม่บอกว่าอยู่ที่ไหน",
+    "what": "แถว \"Run a script\" แสดงแค่ notes-hook.sh",
+    "fix": "เพิ่ม tooltip เป็น path เต็ม และปุ่ม \"Show in Finder\"",
+    "evidence": "menu-bar/Sources/TeamRecorderBar/SettingsWindowController.swift (TranscriptionTab)",
+    "tag": "Settings",
+    "example": "ภาพหน้าจอแท็บ Transcription"
+   },
+   {
+    "id": "U-15",
+    "severity": "low",
+    "title": "คำเทคนิคใน Setup Guide",
+    "what": "ขั้น Calendar ขึ้น \"Calendar bridge ready — recordings will use meeting titles.\"",
+    "fix": "\"Calendar connected — recordings will use meeting titles.\"",
+    "evidence": "menu-bar/Sources/TeamRecorderBar/SetupWindowController.swift:384",
+    "tag": "คำ"
+   }
+  ]
+ },
+ "glossary": {
+  "entries": [
+   {
+    "term": "popover",
+    "meaning": "กล่องที่ขึ้นเมื่อคลิกซ้ายที่ไอคอนบนแถบเมนู"
+   },
+   {
+    "term": "Details",
+    "meaning": "ส่วนพับได้ท้ายแท็บ Overview เก็บของที่ใช้นานๆ ครั้ง"
+   },
+   {
+    "term": "Tracks/",
+    "meaning": "โฟลเดอร์ย่อยในโฟลเดอร์อัดเสียง เก็บไฟล์ 2 แทร็ก (เสียงคนอื่น + ไมค์) เป็นสำรอง"
+   },
+   {
+    "term": "สคริปต์",
+    "meaning": "ไฟล์คำสั่งที่แอปรันหลังได้ transcript เครื่องคุณใช้ตัวที่เขียนบันทึกประชุม"
+   }
+  ]
+ }
+}

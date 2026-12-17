@@ -35,6 +35,7 @@ struct PopoverActions {
     var showLaunchError: () -> Void
     var openLastRecording: () -> Void
     var openFolder: () -> Void
+    var openTranscripts: () -> Void
     var openPermission: (PermissionPane) -> Void
     var openWindow: () -> Void
     var retryNotes: (String) -> Void
@@ -53,7 +54,7 @@ struct PopoverView: View {
             lastRecordingRow
             Divider().padding(.vertical, 4)
             if let notes = snapshot.notes {
-                sectionLabel("Meeting Notes")
+                sectionLabel(HandoffQueue.builtinEngine ? "Transcripts" : "Meeting Notes")
                 notesRows(notes)
                 Divider().padding(.vertical, 4)
             }
@@ -65,6 +66,12 @@ struct PopoverView: View {
                 Divider().padding(.vertical, 4)
             }
             MenuRow(action: actions.openFolder) { Text("Open Recordings Folder") }
+            if HandoffQueue.enabled {
+                MenuRow(action: actions.openTranscripts) { Text("Open Transcripts Folder") }
+            }
+            if snapshot.phase == .waiting {
+                MenuRow(action: actions.toggleWatcher) { Text("Pause Auto-record") }
+            }
             MenuRow(action: actions.openWindow) { Text("Settings…") }
             MenuRow(action: actions.quit) { Text("Quit Team Recorder") }
         }
@@ -131,12 +138,12 @@ struct PopoverView: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     StatusDot(color: .gray)
-                    Text("Paused").fontWeight(.semibold)
+                    Text("Auto-record is off").fontWeight(.semibold)
                 }
                 Text("Meetings won't be recorded.")
                     .foregroundStyle(.secondary)
                 Button(action: actions.toggleWatcher) {
-                    Text(snapshot.watcherConfigured ? "Start Watching" : "Watcher Not Configured")
+                    Text(snapshot.watcherConfigured ? "Resume Auto-record" : "Auto-record isn't set up")
                         .frame(maxWidth: .infinity)
                 }
                 .controlSize(.large)
@@ -163,7 +170,7 @@ struct PopoverView: View {
 
         case .launchFailed:
             WarningCard(
-                title: "Can't Start Watcher",
+                title: "Can't Start Auto-record",
                 message: "Meetings won't be recorded until this is fixed.",
                 buttonTitle: "Show Details…",
                 action: actions.showLaunchError
@@ -203,11 +210,21 @@ struct PopoverView: View {
 
     @ViewBuilder
     private func notesRows(_ notes: HandoffQueue.Summary) -> some View {
+        let builtin = HandoffQueue.builtinEngine
         if notes.activeCount > 0 {
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 8) {
-                    Image(systemName: "clock").foregroundStyle(.secondary).frame(width: 16)
-                    Text("\(HandoffQueue.builtinEngine ? "Transcript" : "Notes") waiting for \(notes.activeCount) \(notes.activeCount == 1 ? "meeting" : "meetings")")
+                if builtin, notes.pausedForRecording {
+                    queueRow(icon: "pause.circle", text: "Paused while recording")
+                } else if builtin, let title = notes.transcribingTitle {
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small).frame(width: 16)
+                        Text("Transcribing: \(title)").lineLimit(1).truncationMode(.middle)
+                    }
+                }
+                if !builtin {
+                    queueRow(icon: "clock", text: "Notes waiting for \(notes.activeCount) \(notes.activeCount == 1 ? "meeting" : "meetings")")
+                } else if notes.waitingCount > 0 {
+                    queueRow(icon: "clock", text: "\(notes.waitingCount) \(notes.waitingCount == 1 ? "meeting" : "meetings") waiting")
                 }
                 if let note = notes.activeNote {
                     Text(note)
@@ -223,13 +240,14 @@ struct PopoverView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange).frame(width: 16)
-                    Text("\(HandoffQueue.builtinEngine ? "Transcript" : "Notes") failed: \(item.title)").lineLimit(1).truncationMode(.middle)
+                    Text(builtin ? "Couldn't transcribe: \(item.title)" : "Notes failed: \(item.title)")
+                        .lineLimit(1).truncationMode(.middle)
                     Spacer()
                     Button("Retry") { actions.retryNotes(item.path) }
                         .controlSize(.small)
                 }
                 if let error = item.lastError {
-                    Text(error)
+                    Text(HandoffQueue.plainError(error))
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
@@ -238,6 +256,13 @@ struct PopoverView: View {
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
+        }
+    }
+
+    private func queueRow(icon: String, text: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon).foregroundStyle(.secondary).frame(width: 16)
+            Text(text)
         }
     }
 
