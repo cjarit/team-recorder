@@ -147,12 +147,17 @@ final class SettingsModel: ObservableObject {
         }
     }
 
+    private var effectiveTrackedIds: [String]? {
+        guard let ids = trackedIds, !ids.isEmpty else { return trackedIds }
+        return calendars.contains { ids.contains($0.id) } ? ids : nil
+    }
+
     func isTracked(_ id: String) -> Bool {
-        trackedIds?.contains(id) ?? true
+        effectiveTrackedIds?.contains(id) ?? true
     }
 
     func setTracked(_ id: String, _ on: Bool) {
-        var ids = Set(trackedIds ?? calendars.map(\.id))
+        var ids = Set(effectiveTrackedIds ?? calendars.map(\.id))
         if on { ids.insert(id) } else { ids.remove(id) }
         let all = Set(calendars.map(\.id))
         CalendarEventBridge.shared.setTrackedCalendarIds(all.isSubset(of: ids) ? nil : Array(ids))
@@ -595,7 +600,7 @@ private struct OverviewTab: View {
     private var lastSaved: String {
         guard let raw = last?.savedAt else { return "—" }
         guard let date = DateFormatter.teamRecorderStatus.date(from: raw) else { return raw }
-        return date.formatted(date: .abbreviated, time: .shortened)
+        return date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, calendar: Calendar(identifier: .gregorian)))
     }
 
     private func levelRow(_ title: String, db: Double?, off: Bool = false) -> some View {

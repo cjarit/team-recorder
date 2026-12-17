@@ -445,7 +445,7 @@ class StatusBarController {
             statusLine.title = "Stopping…"
             statusLine.image = Self.statusSymbol("stop.circle", color: .secondaryLabelColor)
         case "waiting":
-            statusLine.title = "Waiting for Teams meeting…"
+            statusLine.title = "Ready — waiting for a meeting"
             statusLine.image = Self.statusSymbol("waveform.circle", color: nil)
         case "error":
             let err   = s.lastError ?? "Unknown error"
@@ -556,7 +556,7 @@ class StatusBarController {
             let name = currentStatus?.meetingName ?? "Meeting"
             return "Team Recorder — Recording: \(name)"
         case "stopping":  return "Team Recorder — Stopping…"
-        case "waiting":   return "Team Recorder — Waiting for Teams meeting"
+        case "waiting":   return "Team Recorder — Ready, waiting for a meeting"
         case "error":     return "Team Recorder — Error (click for details)"
         default:          return "Team Recorder"
         }
