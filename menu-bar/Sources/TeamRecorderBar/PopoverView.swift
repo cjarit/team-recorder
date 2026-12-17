@@ -65,15 +65,17 @@ struct PopoverView: View {
                 permissionRow("Calendar", snapshot.calendar, .calendar)
                 Divider().padding(.vertical, 4)
             }
-            MenuRow(action: actions.openFolder) { Text("Open Recordings Folder") }
+            MenuRow(action: actions.openFolder) { menuLabel("Open Recordings Folder", "folder") }
             if HandoffQueue.enabled {
-                MenuRow(action: actions.openTranscripts) { Text("Open Transcripts Folder") }
+                MenuRow(action: actions.openTranscripts) { menuLabel("Open Transcripts Folder", "doc.text") }
             }
+            Divider().padding(.vertical, 4)
             if snapshot.phase == .waiting {
-                MenuRow(action: actions.toggleWatcher) { Text("Pause Auto-record") }
+                MenuRow(action: actions.toggleWatcher) { menuLabel("Pause Auto-record", "eye.slash") }
             }
-            MenuRow(action: actions.openWindow) { Text("Settings…") }
-            MenuRow(action: actions.quit) { Text("Quit Team Recorder") }
+            MenuRow(action: actions.openWindow) { menuLabel("Settings…", "macwindow") }
+            Divider().padding(.vertical, 4)
+            MenuRow(action: actions.quit) { menuLabel("Quit Team Recorder", "xmark.square") }
         }
         .padding(6)
         .frame(width: 300)
@@ -357,6 +359,12 @@ private struct WarningCard: View {
         .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
         .padding(2)
     }
+}
+
+@ViewBuilder
+private func menuLabel(_ title: String, _ symbol: String) -> some View {
+    Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 16)
+    Text(title)
 }
 
 /// Full-width row that highlights on hover, like a native menu item.
