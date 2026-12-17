@@ -24,6 +24,15 @@ final class CalendarEventBridge {
         return store.calendars(for: .event).sorted { $0.title < $1.title }
     }
 
+    // The calendars actually read, from the saved allowlist: absent → all; empty → none;
+    // no saved id matches a current calendar (stale) → all; otherwise the matching ones.
+    static func effectiveTracked(stored: [String]?, available: [String]) -> Set<String> {
+        guard let stored else { return Set(available) }
+        if stored.isEmpty { return [] }
+        let valid = Set(available).intersection(stored)
+        return valid.isEmpty ? Set(available) : valid
+    }
+
     // nil = no allowlist (track all calendars).
     var trackedCalendarIds: [String]? {
         UserDefaults.standard.stringArray(forKey: Self.trackedCalendarIdsKey)
@@ -53,21 +62,16 @@ final class CalendarEventBridge {
         // []    = user explicitly unchecked everything → write empty events (Python falls back to "Teams Meeting")
         // [ids] = filter; if all IDs are stale, fall back to allCals (transient unavailability guard)
         let allCals = store.calendars(for: .event)
-        let filteredCals: [EKCalendar]
-        if let storedIds = UserDefaults.standard.stringArray(forKey: Self.trackedCalendarIdsKey) {
-            guard !storedIds.isEmpty else {
-                writeJSON([
-                    "date":      todayString(),
-                    "updatedAt": DateFormatter.teamRecorderStatus.string(from: Date()),
-                    "events":    [[String: String]](),
-                ] as [String: Any])
-                return
-            }
-            let valid = allCals.filter { storedIds.contains($0.calendarIdentifier) }
-            filteredCals = valid.isEmpty ? allCals : valid
-        } else {
-            filteredCals = allCals
+        let tracked = Self.effectiveTracked(stored: trackedCalendarIds, available: allCals.map(\.calendarIdentifier))
+        guard !tracked.isEmpty else {
+            writeJSON([
+                "date":      todayString(),
+                "updatedAt": DateFormatter.teamRecorderStatus.string(from: Date()),
+                "events":    [[String: String]](),
+            ] as [String: Any])
+            return
         }
+        let filteredCals = allCals.filter { tracked.contains($0.calendarIdentifier) }
 
         let cal = Calendar.current
         let startOfDay = cal.startOfDay(for: Date())

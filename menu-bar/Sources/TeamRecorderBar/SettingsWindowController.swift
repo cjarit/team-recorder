@@ -147,17 +147,16 @@ final class SettingsModel: ObservableObject {
         }
     }
 
-    private var effectiveTrackedIds: [String]? {
-        guard let ids = trackedIds, !ids.isEmpty else { return trackedIds }
-        return calendars.contains { ids.contains($0.id) } ? ids : nil
+    private var effectiveTracked: Set<String> {
+        CalendarEventBridge.effectiveTracked(stored: trackedIds, available: calendars.map(\.id))
     }
 
     func isTracked(_ id: String) -> Bool {
-        effectiveTrackedIds?.contains(id) ?? true
+        effectiveTracked.contains(id)
     }
 
     func setTracked(_ id: String, _ on: Bool) {
-        var ids = Set(effectiveTrackedIds ?? calendars.map(\.id))
+        var ids = effectiveTracked
         if on { ids.insert(id) } else { ids.remove(id) }
         let all = Set(calendars.map(\.id))
         CalendarEventBridge.shared.setTrackedCalendarIds(all.isSubset(of: ids) ? nil : Array(ids))
