@@ -20,12 +20,12 @@ v3.0 runs daily on the owner's Mac (installed 2026-12-17 14:22, build of 83ce906
 12. Version number — `3.0.0` + `TRPrerelease` beta set; final number at release.
 
 **Not started (4)**
-13. Listen check of speaker labels on 2–3 meetings — **owner** (e.g. 10:33 two-person call got four remote labels).
+13. ~~Listen check of speaker labels~~ — **declined by the owner 2026-12-17:** "เอาเท่าที่ AI สามารถแยกแยะจากไฟล์เสียงได้"; generic labels (Speaker 1, 2 …) are acceptable. Release notes say labels are the diarizer's guess.
 14. Release notes + README/user-docs pass for v3.0 — agent.
-15. Diarizer model on other Macs: download on first use (~21 MB) or bundle — **owner decides**.
-16. Push branch + tag/release/DMG — **owner** (20 commits on the branch, 3 on `main`, none pushed).
+15. **Models on other Macs** — owner 2026-12-17 chose: the app asks once ("needs ~3 GB") when Transcription is first turned on, then downloads both the speech model (~3 GB) and the diarizer (~21 MB) with progress; try on one teammate's Mac first (company network may block HuggingFace → fall back to a separate download). Not built; the transcriber runs with `download: false` today.
+16. Push branch + tag/release/DMG — owner 2026-12-17: push the branch after the agent shows a scan of the added lines for team terms, names and meeting titles; release later.
 
-Total 10 + 2 + 4 = 16. After v3.0: v3.1 speaker recognition (needs a who-spoke answer key first), v3.2 echo removal (measure first) — plans in `v3.0-transcription-plan.md`.
+Total 10 done + 2 in progress + 3 not started + 1 declined = 16. After v3.0: v3.1 speaker recognition (needs a who-spoke answer key first), v3.2 echo removal (measure first) — plans in `v3.0-transcription-plan.md`.
 Owner may uninstall MeetingTranscriber (`brew uninstall --cask meeting-transcriber`, keep data until v3.0 ships; advice given 2026-12-17).
 
 ## Open outside the tracker
@@ -33,7 +33,7 @@ Owner may uninstall MeetingTranscriber (`brew uninstall --cask meeting-transcrib
 - Retro 2026-12-17 (lessons 27–29): all four environment changes done 2026-12-17 — calendar rule in one function, installer prints the clipboard token steps, CLAUDE.md detail moved to `project-context/recorder-internals.md`, this file archived. Shared items: AI Optimization P-188, P-191, P-192.
 - Retro 2026-12-16 backlog (owner's go needed; lessons 16–18):
   - `handoff-stub-test.sh` refuses to run while `makeMeetingNotes` is set and its restore deletes it, so after a test meeting notes stay off unless someone sets it back: save and restore the prior value instead.
-  - The restricted rule is repeated in about 20 files (global CLAUDE.md, vault CLAUDE.md, Main/CLAUDE.md, GOVERNANCE, DP-003/005, 6 skills, vault command mirrors): make GOVERNANCE the one source and leave pointers.
+  - The restricted rule repeated in ~20 files: moved to AI Optimization P-194 (owner 2026-12-17: shared changes go there).
   - Check candidates: a pre-question hook listing commits this session did not make (lesson 16, AI Optimization P-179); a pre-push scan using the template names list, proven on a planted name (lesson 18).
 - Queue tests: `bash plan/poc-transcription/handoff-builtin-test.sh` (built-in engine, ~16 min, refuses while the real queue has work) after `make menu-bar`.
 
