@@ -1,6 +1,34 @@
 # Now — Team Recorder
 
-## Current focus (2026-12-15) — automation Phase 1 (auto hand-off), plan `plan/phase1-handoff-plan.md`: steps 0–2 done (queue 5eb8166, switch + popover 4fe04ff, installed in /Applications with Make meeting notes on); step 3 gate live — 5 real meetings + the closed-MeetingTranscriber case, logged in `plan/phase1-gate-log.md`, checked with `python3 plan/poc-transcription/gate-check.py`
+## Current focus (2026-12-17) — v3.0 release tracker (branch `v3-transcription`)
+v3.0 runs daily on the owner's Mac (installed 2026-12-17 14:22, build of 83ce906). This list is what stands between that and a release for the team; 16 items, counted by the agent from `v3.0-requirements.md`, the plan's "After v3.0 core" section and the 2026-12-17 work. Evidence for each done item: `plan/v3.0-gate-log.md`.
+
+**Done (10)**
+1. A-1 quality parity on the two keyed meetings (terms only; speaker labels not scored).
+2. A-2 291-min recording transcribes (39 min, 2.9 GB peak).
+3. A-3 recording under transcription load (real recording through the installed app).
+4. A-4 queue test — 11/11 on the installed build (2026-12-17).
+5. Two-track backup in `Tracks/` from real recordings (4 meetings, all decode).
+6. Whole-app UX review implemented and seen on screen by the owner (popover, menu, 4 tabs; grouped popover rows).
+7. Owner's look at the Transcription tab.
+8. Notes step survives a sign-out: retryable script, reason shown (tested with a planted bad token; no real sign-out since).
+9. Long-lived Claude token in Keychain, token-only call answers.
+10. Chain no longer needs MeetingTranscriber (engine `builtin`; own model copies).
+
+**In progress (2)**
+11. A-5 five real meetings on the real path — 3 of 5 (2026-12-17 10:01, 10:33, 13:01); counts itself from normal meetings.
+12. Version number — `3.0.0` + `TRPrerelease` beta set; final number at release.
+
+**Not started (4)**
+13. Listen check of speaker labels on 2–3 meetings — **owner** (e.g. 10:33 two-person call got four remote labels).
+14. Release notes + README/user-docs pass for v3.0 — agent.
+15. Diarizer model on other Macs: download on first use (~21 MB) or bundle — **owner decides**.
+16. Push branch + tag/release/DMG — **owner** (20 commits on the branch, 3 on `main`, none pushed).
+
+Total 10 + 2 + 4 = 16. After v3.0: v3.1 speaker recognition (needs a who-spoke answer key first), v3.2 echo removal (measure first) — plans in `v3.0-transcription-plan.md`.
+Owner may uninstall MeetingTranscriber (`brew uninstall --cask meeting-transcriber`, keep data until v3.0 ships; advice given 2026-12-17).
+
+## Previous focus (2026-12-15) — automation Phase 1 (auto hand-off), plan `plan/phase1-handoff-plan.md`: steps 0–2 done (queue 5eb8166, switch + popover 4fe04ff, installed in /Applications with Make meeting notes on); step 3 gate live — 5 real meetings + the closed-MeetingTranscriber case, logged in `plan/phase1-gate-log.md`, checked with `python3 plan/poc-transcription/gate-check.py`
 
 - Direction: Team Recorder keeps recording; transcription and Thai meeting notes move from NotebookLM to MeetingTranscriber (their app as the engine, not a fork). Decisions: `plan/DECISIONS.md` → 2026-12-14.
 - PoC plan: `~/Documents/MeetingTranscriber PoC/plan/transcription-poc-plan.md` (outside the repo: meeting content) (v5). Runbook: `plan/poc-transcription/README.md`. Status 2026-12-15: T1–T4 and the notes stage are done, and every MoM fails the pass bar. The facts missed by all MoMs are not in the transcripts, so the transcriber is the limit. T8a (Thai small model) finished 2026-12-15: 12 vs 16.5 min, 6/13 vs 5/13 terms, but 3 repetition loops (plan → T8a result); the PoC then closed as V1 (`DECISIONS.md` 2026-12-15). Results: plan → T1/T2–T3/T4/Notes stage result.
@@ -26,7 +54,7 @@
   - Check candidates: a pre-question hook listing commits this session did not make (lesson 16, AI Optimization P-179); a pre-push scan using the template names list, proven on a planted name (lesson 18).
 - iPhone Duo MoM check done 2026-12-16 (result in `phase1-handoff-plan.md` → Step 0 result); the owner ruled its 3 open spots on the round-1 review page (16 Dec).
 - 9 recordings with no readable audio stream (checked 2026-12-16): all 9 report `moov atom not found` (writer never finalized), all dated 28 May–28 Sep 2026, i.e. before v1.2.4 (29 Sep) made files playable under a kill; none since. 4 carry `INCOMPLETE_`, 5 have normal names (in project folders). Recovery would need `untrunc --mk-frag` (not installed; lossy, see CLAUDE.md Known Issues) — owner decides whether those meetings are worth it.
-  - **State 2026-12-17 14:15:** UX pass + notes-step reliability installed after the queue test passed 11/11; token stored and working; A-5 3 of 5. Waiting on the owner: screenshots of popover, right-click menu and the four Settings tabs; a listen check of speaker labels before a team release. Superseded line below kept for history.
+  - **State 2026-12-17 14:15:** UX pass + notes-step reliability installed after the queue test passed 11/11; token stored and working; A-5 3 of 5. Owner's screenshots received and fixes installed the same afternoon (tracker above supersedes this line); a listen check of speaker labels before a team release. Superseded line below kept for history.
   - **State 2026-12-17 afternoon:** today's three meetings now have notes (rerun after sign-in). Notes-step reliability (4 items, owner's go) is built and committed; hook scripts installed in Application Support; **the app build with the UX pass + retryable script is not installed and not queue-tested — rerun `handoff-builtin-test.sh` (~12 min) and install only at a time the owner names.** Waits on the owner: store the long-lived token (commands printed by `bash plan/poc-transcription/install-notes-hook.sh`); screenshots of the changed UI.
   - **State 2026-12-17 12:40:** first real meetings went through the installed v3 build — gate log → "First real meetings (2026-12-17)". Recording, `Tracks/`, pause-while-recording and transcripts worked on two meetings (A-5: 2 of 5). **Two failures:** (1) no notes today — the notes script's `claude -p` login expired; waits on the owner (`claude` → `/login`), then rerun the script on the three transcripts; (2) the 09:45 meeting was dropped from the queue by the agent's own queue test and was transcribed by hand. Backlog from this: queue should retry or surface a failed after-transcript script; a test that swaps `handoff.json` must carry over every real item. **UX pass (accepted 2026-12-17, section in `v3.0-transcription-plan.md`) is in the working tree, built, not installed, not committed**; its queue test was interrupted by a real meeting and has no verdict — rerun it only at a time the owner names, then install and commit.
 
