@@ -6,6 +6,7 @@
 prompt="$1"; out="$2"
 item="Team Recorder Claude token"
 tok="${TR_CLAUDE_TOKEN_TEST-$(security find-generic-password -s "$item" -w 2>/dev/null)}"
+tok="$(printf %s "$tok" | tr -d '[:space:]')"
 err="$(mktemp)"
 call() {
   (
