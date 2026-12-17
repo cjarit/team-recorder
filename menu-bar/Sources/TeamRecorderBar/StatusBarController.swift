@@ -228,10 +228,10 @@ class StatusBarController {
             startedAt: s?.startedAt.flatMap { DateFormatter.teamRecorderStatus.date(from: $0) },
             errorText: s?.lastError,
             watcherConfigured: WatcherManager.shared.watcherURL != nil,
-            lastRecordingName: s?.lastRecordingName,
+            lastRecordingName: (s?.shownLastRecording ?? RecorderStatus.rememberedLastRecording)?.name,
             lastSavedTime: savedTime,
             lastFallbackReason: s?.lastFallbackReason,
-            canOpenLastRecording: s?.lastRecordingPath != nil,
+            canOpenLastRecording: (s?.shownLastRecording ?? RecorderStatus.rememberedLastRecording) != nil,
             screenRecording: PermissionChecker.screenRecording(),
             microphone: PermissionChecker.microphone(),
             calendar: PermissionChecker.calendar(),
@@ -303,7 +303,7 @@ class StatusBarController {
     }
 
     @objc private func openLastRecording() {
-        guard let path = currentStatus?.lastRecordingPath else { return }
+        guard let path = (currentStatus?.shownLastRecording ?? RecorderStatus.rememberedLastRecording)?.path else { return }
         NSWorkspace.shared.selectFile(path, inFileViewerRootedAtPath: "")
     }
 
@@ -603,6 +603,7 @@ class StatusBarController {
         }
         if previous?.state == "recording" || previous?.state == "stopping" {
             lastNotifiedRecordingPath = path
+            current.rememberLastRecording()
             sendSavedNotification(path: path, name: current.lastRecordingName)
             scheduleSpeechCheck(path: path)
         }

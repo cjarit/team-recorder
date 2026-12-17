@@ -34,6 +34,36 @@ struct RecorderStatus: Codable {
         return support.appendingPathComponent("Team Recorder/status.json")
     }
 
+    struct LastRecording {
+        var path: String
+        var name: String
+        var savedAt: String?
+    }
+
+    private static let rememberedKeys = ("lastRecordingPath", "lastRecordingName", "lastRecordingSavedAt")
+
+    func rememberLastRecording() {
+        guard let lastRecordingPath, let lastRecordingName else { return }
+        let defaults = UserDefaults.standard
+        defaults.set(lastRecordingPath, forKey: Self.rememberedKeys.0)
+        defaults.set(lastRecordingName, forKey: Self.rememberedKeys.1)
+        defaults.set(lastSavedAt, forKey: Self.rememberedKeys.2)
+    }
+
+    var shownLastRecording: LastRecording? {
+        if let lastRecordingPath, let lastRecordingName {
+            return LastRecording(path: lastRecordingPath, name: lastRecordingName, savedAt: lastSavedAt)
+        }
+        return Self.rememberedLastRecording
+    }
+
+    static var rememberedLastRecording: LastRecording? {
+        let defaults = UserDefaults.standard
+        guard let path = defaults.string(forKey: rememberedKeys.0),
+              let name = defaults.string(forKey: rememberedKeys.1) else { return nil }
+        return LastRecording(path: path, name: name, savedAt: defaults.string(forKey: rememberedKeys.2))
+    }
+
     /// Best-effort load — returns nil if file absent or unparseable.
     static func load() -> RecorderStatus? {
         guard let data = try? Data(contentsOf: statusFileURL) else { return nil }

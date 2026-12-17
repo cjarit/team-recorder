@@ -216,7 +216,7 @@ final class SettingsModel: ObservableObject {
     }
 
     func showLastRecording() {
-        guard let path = status?.lastRecordingPath else { return }
+        guard let path = (status?.shownLastRecording ?? RecorderStatus.rememberedLastRecording)?.path else { return }
         let url = URL(fileURLWithPath: path)
         if FileManager.default.fileExists(atPath: path) {
             NSWorkspace.shared.activateFileViewerSelecting([url])
@@ -300,7 +300,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     private let model = SettingsModel()
     private let navigator = SettingsNavigator()
     static let width: CGFloat = 600
-    static let height: CGFloat = 520
+    static let height: CGFloat = 660
 
     private init() {
         UserDefaults.standard.register(defaults: ["notifyOnSave": true])
@@ -316,10 +316,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         host.sizingOptions = []
         win.contentViewController = host
         win.setContentSize(NSSize(width: Self.width, height: Self.height))
-        win.contentMinSize = NSSize(width: Self.width, height: Self.height)
+        win.contentMinSize = NSSize(width: Self.width, height: 480)
         super.init(window: win)
         win.delegate = self
-        if !win.setFrameAutosaveName("TeamRecorderSettingsWindow4") { win.center() }
+        if !win.setFrameAutosaveName("TeamRecorderSettingsWindow5") { win.center() }
     }
 
     @available(*, unavailable)
@@ -360,7 +360,7 @@ private struct SettingsRootView: View {
                 .tabItem { Label("Calendars", systemImage: "calendar") }
                 .tag(SettingsTab.calendars)
         }
-        .frame(minWidth: SettingsWindowController.width, minHeight: SettingsWindowController.height)
+        .frame(minWidth: SettingsWindowController.width, minHeight: 480)
     }
 }
 
@@ -444,7 +444,7 @@ private struct OverviewTab: View {
                 LabeledContent("Name") { Text(lastName).multilineTextAlignment(.trailing) }
                 LabeledContent("Saved") { Text(lastSaved) }
                 Button("Show in Finder") { model.showLastRecording() }
-                    .disabled(model.status?.lastRecordingPath == nil)
+                    .disabled(last == nil)
             }
             if model.isRecording {
                 Section("Live levels") {
@@ -542,12 +542,16 @@ private struct OverviewTab: View {
         }
     }
 
+    private var last: RecorderStatus.LastRecording? {
+        model.status?.shownLastRecording ?? RecorderStatus.rememberedLastRecording
+    }
+
     private var lastName: String {
-        model.status?.lastRecordingName ?? "None yet"
+        last?.name ?? "None yet"
     }
 
     private var lastSaved: String {
-        guard let raw = model.status?.lastSavedAt else { return "—" }
+        guard let raw = last?.savedAt else { return "—" }
         guard let date = DateFormatter.teamRecorderStatus.date(from: raw) else { return raw }
         return date.formatted(date: .abbreviated, time: .shortened)
     }
@@ -670,7 +674,7 @@ private struct TranscriptionTab: View {
             }
             if builtin {
                 Section {
-                    Picker("Model", selection: $model) {
+                    Picker("Speech model", selection: $model) {
                         ForEach(models, id: \.self) { Text(Self.modelLabel($0)).tag($0) }
                         if !models.contains(model) { Text("Not installed").tag(model) }
                     }
@@ -680,7 +684,7 @@ private struct TranscriptionTab: View {
                         Text("Detect automatically").tag("auto")
                     }
                 } header: {
-                    Text("Model")
+                    Text("Quality")
                 } footer: {
                     Text(models.isEmpty
                          ? "No model found in Application Support › Team Recorder › whisper."
