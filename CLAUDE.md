@@ -222,7 +222,7 @@ after exit 0         → runs the user's command (Settings → Transcription) wi
 - Models: `~/Library/Application Support/Team Recorder/whisper/models/…` (WhisperKit variant folders + `openai/whisper-large-v3` tokenizer). FluidAudio keeps its diarizer models in its own Application Support folder.
 - "ฉัน" = the mic track is the louder voiced track for at least half of a line (`Labels.swift`, `kMicOverApp`, `kMeShare`); remote speakers come from the diarizer on the app track. Not validated against a listening key yet.
 - Measured, do not redo without a reason: VAD chunking is slower; turbo is ~9 % faster at the same score on one meeting; a 291-min file needs 2.9 GB and no chunking.
-- Tests: `bash plan/poc-transcription/handoff-builtin-test.sh` after `make menu-bar` (~10 min, posts test notifications, not while recording). The owner's notes step is `plan/poc-transcription/notes-hook.sh`.
+- Tests: `bash plan/poc-transcription/handoff-builtin-test.sh` after `make menu-bar` (~10 min, posts test notifications, not while recording). The owner's notes step is `plan/poc-transcription/notes-hook.sh`. It calls Claude only through `claude-call.sh` (Keychain item "Team Recorder Claude token" when present, else the CLI login); a failed after-transcript script keeps the item retryable (`afterScript`, 3 attempts, then Retry in the popover) and its last stderr line is what the user sees.
 
 ## Key Files — Rules
 

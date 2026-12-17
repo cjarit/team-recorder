@@ -1,8 +1,10 @@
 #!/bin/bash
-# Usage: bash plan/poc-transcription/handoff-builtin-test.sh [path/to/TeamRecorderBar.app]   (~9 min; needs `make menu-bar` first; not while recording)
-#        bash plan/poc-transcription/handoff-builtin-test.sh --check <handoff.json> <notes-dir> <hook.log>
+# Usage: bash plan/poc-transcription/handoff-builtin-test.sh [path/to/TeamRecorderBar.app]   (~12 min; needs `make menu-bar` first; not while recording)
+#        bash plan/poc-transcription/handoff-builtin-test.sh --check <handoff.json> <notes-dir> <hook.log> <transcriber.log>
+#        bash plan/poc-transcription/handoff-builtin-test.sh --merge <backup.json|-> <result.json> <test-dir> <out.json>
 # Queue regression test for the built-in engine: a stub transcriber and a stub after-transcript command stand in for the real ones.
-# Saves and restores the app's own settings; restores the installed app at the end.
+# Saves and restores the app's own settings; restores the installed app at the end. Refuses to start while the real queue has work;
+# a real recording that finishes during the test is carried back into the real queue as pending.
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 AS="$HOME/Library/Application Support/Team Recorder"
@@ -11,7 +13,7 @@ KEYS="makeMeetingNotes transcriptionEngine transcriberBinary afterTranscriptComm
 TRICKY='Ok $(touch PWNED) "q" Test'
 
 check() {
-python3 - "$1" "$2" "$3" "$TRICKY" <<'PY'
+python3 - "$1" "$2" "$3" "$TRICKY" "$4" <<'PY'
 import json, os, sys
 q = {i["title"]: i for i in json.load(open(sys.argv[1]))}
 notes, hooklog, tricky = sys.argv[2], sys.argv[3], sys.argv[4]
@@ -19,6 +21,7 @@ st = lambda t: list(q[t]["state"])[0] if t in q else "absent"
 err = lambda t: (q.get(t) or {}).get("lastError") or ""
 files = os.listdir(notes) if os.path.isdir(notes) else []
 hook = open(hooklog).read() if os.path.exists(hooklog) else ""
+tlog = open(sys.argv[5]).read() if os.path.exists(sys.argv[5]) else ""
 rows = [
  ("Ok item: done, transcript written", st(tricky) == "done" and f"2026-12-15 1000 {tricky}.txt" in files),
  ("Ok item: command got transcript, title, start, audio as 4 separate arguments", f"ARGS=4|TITLE={tricky}|START=2026-12-15 10:00|" in hook),
@@ -26,7 +29,9 @@ rows = [
  ("Fail Test: failed after 3 attempts", st("Fail Test") == "failed" and q["Fail Test"]["attempts"] == 3),
  ("Fail Test: error names the transcriber exit and its last stderr line", "transcriber exit 4" in err("Fail Test") and "planted failure" in err("Fail Test")),
  ("Fail Test: no transcript and no command run", "2026-12-15 0930 Fail Test.txt" not in files and "TITLE=Fail Test|" not in hook),
- ("Hook Fail: transcript kept, done, command failure reported", st("Hook Fail") == "done" and "2026-12-15 1030 Hook Fail.txt" in files and "command exit 7" in err("Hook Fail")),
+ ("Hook Fail: transcript kept, failed after 3 script attempts", st("Hook Fail") == "failed" and q["Hook Fail"]["attempts"] == 3 and "2026-12-15 1030 Hook Fail.txt" in files),
+ ("Hook Fail: error names the script exit and its last stderr line", "command exit 7" in err("Hook Fail") and "planted script reason" in err("Hook Fail")),
+ ("Hook Fail: script rerun 3 times, recording transcribed once", hook.count("TITLE=Hook Fail|") == 3 and tlog.count("Hook Fail") == 1),
  ("Tracks Test: two-track path from meta passed as --tracks", "TRACKS=" in open(os.path.join(notes, "2026-12-15 1100 Tracks Test.txt")).read() if "2026-12-15 1100 Tracks Test.txt" in files else False),
  ("Quiet Test: dropped (low speech)", st("Quiet Test") == "absent"),
 ]
@@ -37,12 +42,30 @@ sys.exit(1 if bad else 0)
 PY
 }
 
-[ "${1:-}" = "--check" ] && { check "$2" "$3" "$4"; exit $?; }
+merge() {
+python3 - "$1" "$2" "$3" "$4" <<'PY'
+import json, os, sys
+bak, res, T, out = sys.argv[1:]
+load = lambda f: json.load(open(f)) if os.path.exists(f) else []
+keep = load(bak)
+have = {i["path"] for i in keep}
+for i in load(res):
+    if i["path"].startswith(T + "/") or i["path"] in have: continue
+    i.update(state={"pending": {}}, attempts=0); i.pop("lastError", None); i.pop("afterScript", None)
+    keep.append(i); print("carried over a real recording: " + i["start"])
+if keep: json.dump(keep, open(out, "w"), indent=1)
+PY
+}
+busy() { python3 -c "import json,sys;sys.exit(0 if any(list(i['state'])[0] not in('done','failed') for i in json.load(open(sys.argv[1]))) else 1)" "$AS/handoff.json" 2>/dev/null; }
+
+[ "${1:-}" = "--check" ] && { check "$2" "$3" "$4" "$5"; exit $?; }
+[ "${1:-}" = "--merge" ] && { merge "$2" "$3" "$4" "$5"; exit $?; }
 
 app="${1:-$here/../../menu-bar/.build/TeamRecorderBar.app}"
 [ -d "$app" ] || { echo "no app at $app (run: make menu-bar)"; exit 1; }
 recording() { python3 -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('state')!='recording')" "$AS/status.json" 2>/dev/null; }
 recording && { echo "Team Recorder is recording; run this later"; exit 1; }
+busy && { echo "the real queue still has work; run this later"; exit 1; }
 [ -d "$AS/whisper/models/argmaxinc/whisperkit-coreml/openai_whisper-large-v3-v20240930" ] || { echo "model folder missing in $AS/whisper"; exit 1; }
 
 T="$(mktemp -d "${TMPDIR:-/tmp}/handoff-builtin.XXXXXX")"; mkdir -p "$T/rec/Tracks" "$T/notes"
@@ -53,6 +76,7 @@ cat > "$T/stub-transcriber.sh" <<'ST'
 #!/bin/bash
 audio="$1"; shift; out=""; tracks=""
 while [ $# -gt 0 ]; do case "$1" in --out) out="$2"; shift;; --tracks) tracks="$2"; shift;; esac; shift; done
+echo "$audio" >> "$(dirname "$0")/transcriber.log"
 case "$audio" in *"Fail Test"*) echo "ERROR: planted failure" >&2; exit 4;; esac
 echo "[00:05] ฉัน: ทดสอบคิว" > "$out"
 [ -n "$tracks" ] && echo "[00:09] Speaker 1: TRACKS=$tracks" >> "$out"
@@ -61,7 +85,7 @@ ST
 cat > "$T/stub-hook.sh" <<ST
 #!/bin/bash
 echo "ARGS=\$#|TITLE=\$2|START=\$3|AUDIO=\$4" >> "$T/hook.log"
-case "\$2" in "Hook Fail") exit 7;; esac
+case "\$2" in "Hook Fail") echo "planted script reason" >&2; exit 7;; esac
 ST
 chmod +x "$T/stub-transcriber.sh" "$T/stub-hook.sh"
 
@@ -69,7 +93,7 @@ restore() {
   while recording; do echo "recording in progress; restore waits"; sleep 30; done
   osascript -e 'quit app "TeamRecorderBar"' >/dev/null 2>&1; sleep 4
   cp "$AS/handoff.json" "$T/handoff.json.result" 2>/dev/null
-  rm -f "$AS/handoff.json"; [ -f "$T/handoff.json.bak" ] && cp "$T/handoff.json.bak" "$AS/handoff.json"
+  rm -f "$AS/handoff.json"; merge "$T/handoff.json.bak" "$T/handoff.json.result" "$T" "$AS/handoff.json"
   for k in $KEYS; do
     defaults delete $DOM $k 2>/dev/null
     if [ -f "$T/default.$k" ]; then v="$(cat "$T/default.$k")"; case "$k" in makeMeetingNotes) defaults write $DOM $k -bool "$([ "$v" = 1 ] && echo true || echo false)";; *) defaults write $DOM $k -string "$v";; esac; fi
@@ -116,5 +140,5 @@ q=json.load(open(sys.argv[1])); st={x['title']:list(x['state'])[0] for x in q}
 sys.exit(0 if st.get('Fail Test')=='failed' and all(v in('done','failed') for v in st.values()) and 'Quiet Test' not in st else 1)" "$AS/handoff.json" && break
   sleep 15
 done
-check "$AS/handoff.json" "$T/notes" "$T/hook.log"; result=$?
+check "$AS/handoff.json" "$T/notes" "$T/hook.log" "$T/transcriber.log"; result=$?
 exit $result

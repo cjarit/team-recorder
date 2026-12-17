@@ -17,6 +17,7 @@ struct HandoffItem: Codable {
     var state: State
     var attempts: Int
     var lastError: String?
+    var afterScript: Bool?
     var addedAt: Date
     var updatedAt: Date
 
@@ -34,6 +35,9 @@ final class HandoffQueue {
     private static let tickSeconds: TimeInterval = 120
     private static let mixdownWaitSeconds: TimeInterval = 30 * 60
     private static let maxAttempts = 3
+    private static let commandErrorPrefix = "after-transcript command exit"
+    private static let scriptFailedShownSeconds: TimeInterval = 7 * 24 * 3600
+    private static let failedShownSeconds: TimeInterval = 24 * 3600
     nonisolated private static let scriptTimeoutSeconds: TimeInterval = 600
     private static let transcriberApp = URL(fileURLWithPath: "/Applications/MeetingTranscriber.app")
 
@@ -65,7 +69,10 @@ final class HandoffQueue {
         if raw.contains("transcriber missing") { return "Transcriber is missing. Reinstall Team Recorder." }
         if raw.contains("recording file not found") { return "The recording file was moved or deleted." }
         if raw.contains("command not found") { return "Script not found. Choose it again in Settings › Transcription." }
-        if raw.contains("command exit") { return "The transcript is saved, but the script after it failed." }
+        if raw.hasPrefix(commandErrorPrefix) {
+            let reason = raw.split(separator: ":", maxSplits: 1).dropFirst().first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+            return reason.isEmpty ? "The transcript is saved, but the script after it failed." : "Transcript saved. \(reason)"
+        }
         if raw.hasPrefix("transcriber exit") { return "Couldn't transcribe this recording." }
         return raw
     }
@@ -89,7 +96,10 @@ final class HandoffQueue {
     var summary: Summary? {
         guard Self.enabled else { return nil }
         let active = items.filter { $0.state != .done && $0.state != .failed }
-        let failed = items.filter { $0.state == .failed && Date().timeIntervalSince($0.updatedAt) < 24 * 3600 }
+        let failed = items.filter {
+            $0.state == .failed && Date().timeIntervalSince($0.updatedAt)
+                < ($0.afterScript == true ? Self.scriptFailedShownSeconds : Self.failedShownSeconds)
+        }
         guard !active.isEmpty || !failed.isEmpty else { return nil }
         let transcribing = active.first { if case .transcribing = $0.state { return true } else { return false } }
         return Summary(activeCount: active.count, activeNote: active.compactMap(\.lastError).first.map(Self.plainError),
@@ -99,7 +109,15 @@ final class HandoffQueue {
     }
 
     func retry(path: String) {
-        update(path) { $0.state = .pending; $0.attempts = 0; $0.lastError = nil }
+        let scriptOnly = items.first { $0.path == path }.map {
+            $0.afterScript == true && FileManager.default.fileExists(atPath: Self.transcriptURL($0).path)
+        } ?? false
+        update(path) {
+            $0.state = scriptOnly ? .notes : .pending
+            $0.afterScript = scriptOnly ? true : nil
+            $0.attempts = 0
+            $0.lastError = nil
+        }
         save()
         tick()
     }
@@ -118,6 +136,10 @@ final class HandoffQueue {
     }
 
     static let notesDirKey = "handoffNotesDir"
+
+    private static func transcriptURL(_ item: HandoffItem) -> URL {
+        notesDir.appendingPathComponent("\(item.stem).txt")
+    }
 
     static var notesDir: URL {
         if let custom = UserDefaults.standard.string(forKey: notesDirKey) {
@@ -256,7 +278,15 @@ final class HandoffQueue {
             if Self.builtinEngine { await transcribeBuiltin(item) } else { await submit(item) }
         case .transcribing(let jobID):
             if jobID == Self.builtinJobID { await transcribeBuiltin(item) } else { await poll(item, jobID: jobID) }
-        case .notes: await makeNotes(item)
+        case .notes:
+            guard item.afterScript == true else { await makeNotes(item); return }
+            let txt = Self.transcriptURL(item)
+            guard FileManager.default.fileExists(atPath: txt.path) else {
+                update(item.path) { $0.state = .pending; $0.afterScript = nil; $0.attempts = 0 }
+                save()
+                return
+            }
+            await runCommand(item, transcript: txt.path)
         default: break
         }
     }
@@ -404,7 +434,7 @@ final class HandoffQueue {
             countFailure(item.path, "transcriber exit \(status)\(message.isEmpty ? "" : ": \(message)")")
             return
         }
-        update(item.path) { $0.state = .done; $0.lastError = nil }
+        update(item.path) { $0.state = .notes; $0.afterScript = true; $0.attempts = 0; $0.lastError = nil }
         save()
         await runCommand(item, transcript: txt.path)
     }
@@ -412,26 +442,41 @@ final class HandoffQueue {
     private func runCommand(_ item: HandoffItem, transcript: String) async {
         let raw = (UserDefaults.standard.string(forKey: Self.commandKey) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !raw.isEmpty else {
+            update(item.path) { $0.state = .done; $0.afterScript = nil; $0.lastError = nil }
+            save()
             notify?("Transcript ready: \(item.title)", transcript)
             return
         }
         let command = (raw as NSString).expandingTildeInPath
         guard FileManager.default.fileExists(atPath: command) else {
-            update(item.path) { $0.lastError = "after-transcript command not found" }
+            update(item.path) { $0.state = .failed; $0.lastError = "after-transcript command not found" }
             save()
             notify?("Transcript ready: \(item.title). The script to run after it was not found.", transcript)
             return
         }
         let args = [transcript, item.title, item.start, item.path]
         let direct = FileManager.default.isExecutableFile(atPath: command)
-        let (status, _) = await Self.runProcess(direct ? URL(fileURLWithPath: command) : URL(fileURLWithPath: "/bin/bash"),
+        let (status, message) = await Self.runProcess(direct ? URL(fileURLWithPath: command) : URL(fileURLWithPath: "/bin/bash"),
                                                 direct ? args : [command] + args,
                                                 timeout: Self.scriptTimeoutSeconds * 3, pauseWhileRecording: false,
                                                 directory: Self.notesDir)
-        guard status != 0 else { return }
-        update(item.path) { $0.lastError = "after-transcript command exit \(status)" }
+        guard status != 0 else {
+            update(item.path) { $0.state = .done; $0.afterScript = nil; $0.lastError = nil }
+            save()
+            return
+        }
+        let reason = String(message.prefix(200))
+        let error = "\(Self.commandErrorPrefix) \(status)\(reason.isEmpty ? "" : ": \(reason)")"
+        update(item.path) {
+            $0.attempts += 1
+            $0.lastError = error
+            if $0.attempts >= Self.maxAttempts { $0.state = .failed }
+        }
         save()
-        notify?("Transcript ready: \(item.title). The script after it failed.", transcript)
+        NSLog("[TeamRecorderBar] handoff: %@", error)
+        if items.first(where: { $0.path == item.path })?.state == .failed {
+            notify?("Transcript ready: \(item.title). \(reason.isEmpty ? "The script after it failed." : reason)", transcript)
+        }
     }
 
     nonisolated(unsafe) private static var running: Process?

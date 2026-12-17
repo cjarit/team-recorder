@@ -240,7 +240,7 @@ struct PopoverView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange).frame(width: 16)
-                    Text(builtin ? "Couldn't transcribe: \(item.title)" : "Notes failed: \(item.title)")
+                    Text(item.afterScript == true ? "Script failed: \(item.title)" : builtin ? "Couldn't transcribe: \(item.title)" : "Notes failed: \(item.title)")
                         .lineLimit(1).truncationMode(.middle)
                     Spacer()
                     Button("Retry") { actions.retryNotes(item.path) }

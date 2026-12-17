@@ -25,7 +25,7 @@ sed -n '/^## People/,/^Do NOT include the full transcript/p' "$tpl" | sed '$d'
 printf '\n----- MoM -----\n'; cat "$mom"
 printf '\n----- Transcript -----\n'; cat "$tr"
 } > "$out.prompt.txt"
-env -i HOME="$HOME" USER="$USER" PATH="/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin" CLAUDE_CODE_SAFE_MODE=1 claude -p - --model sonnet --tools "" --strict-mcp-config < "$out.prompt.txt" > "$out.raw" || { echo "check-values: call failed; MoM left unchanged" >&2; cp "$mom" "$out"; exit 1; }
+bash "$(dirname "$0")/claude-call.sh" "$out.prompt.txt" "$out.raw" || { echo "check-values: call failed; MoM left unchanged" >&2; cp "$mom" "$out"; exit 1; }
 sed -E -i '' 's/^[#* ]*(=====(MOM|CHANGES)=====)[* ]*$/\1/' "$out.raw"
 grep -q '^=====MOM=====$' "$out.raw" && grep -q '^=====CHANGES=====$' "$out.raw" || { echo "check-values: markers missing; MoM left unchanged" >&2; cp "$mom" "$out"; exit 1; }
 sed '/^=====MOM=====$/,$d' "$out.raw" > "$out.values.txt"; sed -e '1,/^=====MOM=====$/d' -e '/^=====CHANGES=====$/,$d' "$out.raw" > "$out"; sed '1,/^=====CHANGES=====$/d' "$out.raw" > "$out.changes.txt"

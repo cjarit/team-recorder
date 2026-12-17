@@ -79,7 +79,7 @@ menu-bar: cert-check icon watcher-pyz build-transcriber
 	@cp watcher.pyz "$(MENU_BAR_APP)/Contents/Resources/"
 	@cp recorder/recorder "$(MENU_BAR_APP)/Contents/Resources/"
 	@cp .env.example "$(MENU_BAR_APP)/Contents/Resources/"
-	@cp plan/poc-transcription/make-mom.sh plan/poc-transcription/check-values.sh \
+	@cp plan/poc-transcription/make-mom.sh plan/poc-transcription/check-values.sh plan/poc-transcription/claude-call.sh \
 	       "$(MENU_BAR_APP)/Contents/Resources/"
 	@cp transcriber/.build/release/transcriber "$(MENU_BAR_APP)/Contents/Resources/"
 	@cp THIRD-PARTY-NOTICES.md "$(MENU_BAR_APP)/Contents/Resources/"
