@@ -22,7 +22,7 @@ v3.0 runs daily on the owner's Mac (installed 2026-12-17 14:22, build of 83ce906
 **Not started (4)**
 13. ~~Listen check of speaker labels~~ — **declined by the owner 2026-12-17:** "เอาเท่าที่ AI สามารถแยกแยะจากไฟล์เสียงได้"; generic labels (Speaker 1, 2 …) are acceptable. Release notes say labels are the diarizer's guess.
 14. Release notes + README/user-docs pass for v3.0 — agent.
-15. **Models on other Macs** — owner 2026-12-17 chose: the app asks once ("needs ~3 GB") when Transcription is first turned on, then downloads both the speech model (~3 GB) and the diarizer (~21 MB) with progress; try on one teammate's Mac first (company network may block HuggingFace → fall back to a separate download). Not built; the transcriber runs with `download: false` today.
+15. **Models on other Macs** — owner 2026-12-17 chose: the app asks once when Transcription is first turned on, then downloads the speech model (one variant, ~1.5 GB measured; the earlier ~3 GB was two variants) and the diarizer (~21 MB) with progress; try on one teammate's Mac first. If the company network blocks HuggingFace → models zip as a separate GitHub Release asset (owner agreed 2026-12-18; plan step 4). Not built; the transcriber runs with `download: false` today.
 16. Push branch + tag/release/DMG — owner 2026-12-17: push the branch after the agent shows a scan of the added lines for team terms, names and meeting titles; release later.
 
 Total 10 done + 2 in progress + 3 not started + 1 declined = 16. After v3.0: v3.1 speaker recognition (needs a who-spoke answer key first), v3.2 echo removal (measure first) — plans in `v3.0-transcription-plan.md`.
