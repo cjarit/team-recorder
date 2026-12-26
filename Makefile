@@ -138,4 +138,4 @@ release: menu-bar
 	@echo "  ▶  Next steps after smoke test passes:"
 	@echo "     git tag v$(VERSION)"
 	@echo "     git push && git push --tags"
-	@echo "     gh release create v$(VERSION) '$(RELEASE_ZIP)' --title 'v$(VERSION)' --notes-file plan/release-notes-v$(VERSION).md"
+	@echo "     gh release create v$(VERSION) '$(RELEASE_ZIP)' --title 'v$(VERSION)'"
