@@ -75,8 +75,6 @@ menu-bar: cert-check icon watcher-pyz
 	@cp watcher.pyz "$(MENU_BAR_APP)/Contents/Resources/"
 	@cp recorder/recorder "$(MENU_BAR_APP)/Contents/Resources/"
 	@cp .env.example "$(MENU_BAR_APP)/Contents/Resources/"
-	@cp plan/poc-transcription/make-mom.sh plan/poc-transcription/check-values.sh \
-	       "$(MENU_BAR_APP)/Contents/Resources/"
 	@codesign -s "$(SIGN_ID)" --force \
 	    --entitlements recorder/entitlements.plist \
 	    "$(MENU_BAR_APP)/Contents/Resources/recorder"
@@ -162,4 +160,4 @@ release: menu-bar dmg
 	@echo "  ▶  Next steps after smoke test passes:"
 	@echo "     git tag v$(VERSION)"
 	@echo "     git push && git push --tags"
-	@echo "     gh release create v$(VERSION) '$(RELEASE_ZIP)' --title 'v$(VERSION)' --notes-file plan/release-notes-v$(VERSION).md"
+	@echo "     gh release create v$(VERSION) '$(RELEASE_ZIP)' --title 'v$(VERSION)'"
